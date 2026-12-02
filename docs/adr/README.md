@@ -13,7 +13,8 @@ compatibility and acceptance requirements remain in force. The
 
 | ADR | Decision | Status |
 | --- | --- | --- |
-| [0034](0034-electron-beta-default.md) | Offer Electron beta as the sole/default distribution; preserve historical Swift recovery and existing updater contracts. | Accepted distribution direction; stable/native acceptance open |
+| [0051](0051-electron-stable-release.md) | Graduate Electron on macOS to public stable `0.3.0` (`--latest`) with `MeterUsage-0.3.0-mac-arm64.zip`, keep `legacy/swift/` archived, keep Grok/API feature Beta badges, and label Windows/Linux as unsigned builds. | Accepted |
+| [0034](0034-electron-beta-default.md) | Offer Electron beta as the sole/default distribution; preserve historical Swift recovery and existing updater contracts. | Amended by [ADR 0051](0051-electron-stable-release.md) |
 | [0024](0024-electron-primary-swift-retirement.md) | Develop new features in Electron; freeze Swift as legacy rollback and retire its app source after verified acceptance and cutover. Keep required Swift helpers. | Accepted development direction; retirement and stable acceptance pending; distribution amended by ADR 0034; source moved to `legacy/swift/` by ADR 0045 |
 | [0001](0001-repository-owned-knowledge.md) | Keep public-safe project knowledge and decisions beside the project and exclude private operational content. | Accepted |
 | [0002](0002-provider-marks-stay.md) | Keep existing provider logos/marks (`ProviderMark` + `Resources/*-logo.png`); do not redesign them in feature or cross-platform work. | Accepted |

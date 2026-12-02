@@ -20,7 +20,7 @@ mac:
   target:
     - target: zip
       arch: [arm64]
-  artifactName: MeterUsage-${version}.zip
+  artifactName: MeterUsage-${version}-mac-${arch}.zip
   icon: Resources/AppIcon.icns
   category: public.app-category.developer-tools
   minimumSystemVersion: "13.0"

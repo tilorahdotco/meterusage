@@ -133,14 +133,13 @@ not move, and include the captures in the pull request. See
 
 See [`docs/DEMO.md`](docs/DEMO.md) for the data and privacy rules.
 
-## TypeScript Electron candidate
+## TypeScript Electron app
 
-The source manifest names the next beta, 0.3.0-beta.30, build 101. Request
-headers and client info report the running bundle version. The default Electron beta is
-0.3.0-beta.29, build 100, with the version explicitly set during packaging. See the
-[beta guide](docs/BETA.md) for the signed artifact and incomplete native
-acceptance, and the [Electron guide](docs/electron/README.md) for source choices
-and parity gaps.
+The source manifest targets stable release `0.3.0`, build 101 ([ADR 0051](docs/adr/0051-electron-stable-release.md)). Request
+headers and client info report the running bundle version. Until `v0.3.0` is published, the pinned download remains
+0.3.0-beta.29, build 100. See the
+[release guide](docs/BETA.md) and the [Electron guide](docs/electron/README.md) for source choices
+and known limits.
 
 
 Use the Node and pnpm versions declared in `package.json`. Provider accounts

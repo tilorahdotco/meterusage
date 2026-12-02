@@ -6,7 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## 2026-12-02
 
-- Prepare 0.3.0-beta.30, build 101. `package.json` and `electron-builder.yml` move from the Swift-era 0.2.41, build 46, to the next beta. Request User-Agent headers, CLI client info and copied diagnostics now report the running app's version (the packaged bundle version, or `package.json` outside Electron) instead of a hardcoded 0.2.41.
+- Prepare stable public release 0.3.0, build 101 ([ADR 0051](docs/adr/0051-electron-stable-release.md)). `package.json` moves to `0.3.0` (`electron-builder.yml` build `101`, macOS asset `MeterUsage-${version}-mac-${arch}.zip`). Keeping the `-mac-arm64.zip` asset name upgrades Electron beta 12 through beta 29 and future stable Electron builds while keeping legacy Swift 0.2.41 from running its unverified ad-hoc re-signing updater. Grok and API connections retain feature-level Beta labels; Windows and Linux remain unsigned builds.
+- Request User-Agent headers, CLI client info and copied diagnostics now report the running app's version (the packaged bundle version, or `package.json` outside Electron) instead of a hardcoded 0.2.41.
 
 ## 2026-11-22
 

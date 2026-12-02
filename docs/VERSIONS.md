@@ -15,8 +15,8 @@ Beta.7 includes those history fixes and the provider-icon repair from
 [PR #78](https://github.com/tilorahdotco/meterusage/pull/78). Its executable source is
 `9cb8880ceedf7107558f7cf8197885753059e28b`. Release documentation and build 61
 synthetic screenshots are separate from executable acceptance. The package
-version is set at packaging time; the source manifest names the next beta,
-0.3.0-beta.30, build 101. Settings shows the running bundle version. See [known beta limits](BETA.md#known-limits).
+version is set at packaging time; the source manifest targets stable `0.3.0`,
+build 101 ([ADR 0051](adr/0051-electron-stable-release.md)). Settings shows the running bundle version. See [known limits](BETA.md#known-limits).
 
 The apps share an identity and normal data locations. Quit one before replacing
 it and preserve a rollback copy. Do not run both against a normal profile.

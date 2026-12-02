@@ -80,14 +80,14 @@ Stable acceptance remains open. Historical Swift releases and source are
 Both implementations share app identity and saved data. Do not run them together
 against a normal profile. See [versions and recovery](docs/VERSIONS.md).
 
-## Current beta UI
+## Interface
 
 <p>
-  <img src="docs/images/beta-usage-claude.png" alt="Electron beta Claude usage demo with service status and token heatmap" width="300">
-  <img src="docs/images/beta-notch-claude.png" alt="Electron beta hover card and compact side-notch usage rail" width="256">
+  <img src="docs/images/usage-claude.png" alt="MeterUsage Claude usage panel with service status and token heatmap" width="300">
+  <img src="docs/images/notch-claude.png" alt="MeterUsage hover card and compact side-notch usage rail" width="256">
 </p>
 
-Synthetic demo captures of build 61's renderer. Claude Desktop provides allowance,
+Native macOS demo captures of MeterUsage 0.3.0. Claude Desktop provides allowance,
 not a chat-history heatmap. See the [full screenshot gallery and capture details](docs/SCREENSHOTS.md)
 for Codex, Claude, side notch and Settings.
 

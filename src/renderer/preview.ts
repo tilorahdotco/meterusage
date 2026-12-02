@@ -29,7 +29,7 @@ export async function previewBridge(): Promise<Bridge> {
     } else if (r.action === "notchSelect") { state.notch.selected = r.key; state.notch.expanded = true; }
     else if (r.action === "notchHover") { folding.hovered = r.hovering; if (r.hovering) state.notch.expanded = true; folding.changed(); }
     else if (["resize", "refresh"].includes(r.action)) { /* Synthetic visual actions only. */ }
-    else return { ok: false, error: "This action requires the native candidate." };
+    else return { ok: false, error: "This action requires the desktop app." };
     publish(); return { ok: true };
   } };
 }

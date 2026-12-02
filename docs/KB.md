@@ -38,10 +38,13 @@ Release documentation refresh: 2026-11-22 for build 100.
   `-mac-arm64.zip` filename and SHA-256. It verifies the download and staged
   signature before replacement, preserves the published signature, and never
   falls back to a compiler. Preparing output does not install the app.
-- This remains a beta, signed/notarized for Apple silicon. Stable/native
-  acceptance is incomplete. Source manifests name the next beta, 0.3.0-beta.30,
-  build 101; packaging sets the beta version and Settings shows the running
-  bundle version.
+- [ADR 0051](adr/0051-electron-stable-release.md) graduates Electron on macOS
+  (Apple silicon, signed/notarized) to public stable `0.3.0`, build 101, while
+  keeping `MeterUsage-0.3.0-mac-arm64.zip` so legacy Swift 0.2.41 does not run
+  its unverified ad-hoc re-signing updater. Source manifests target `0.3.0`,
+  build 101; packaging sets the bundle version and Settings shows the running
+  bundle version. Grok and API connections retain feature-level Beta badges, and
+  Windows/Linux remain unsigned CI-tested builds.
 - Both implementations remain in their current source trees. Shared app name,
   bundle ID and default data/preferences prevent safe normal-profile coexistence.
   Use only documented isolated QA profiles. Default distribution changes do not
