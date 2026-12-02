@@ -44,6 +44,10 @@ app version (`MeterUsage 0.3.0`).
 
 ![MeterUsage social preview](images/social-preview.png)
 
+GitHub Social Preview card (`1280 × 640`, 2:1) using invented demo data,
+showing the menu bar, side-notch provider rail, hover card, and pace-needle
+meters for MeterUsage 0.3.0.
+
 Older beta and legacy product screenshots are preserved in Git history and
 earlier release archives. App icons, provider marks and the explicitly labeled
 historical concept mockups remain.
