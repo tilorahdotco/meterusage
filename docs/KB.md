@@ -39,8 +39,9 @@ Release documentation refresh: 2026-11-22 for build 100.
   signature before replacement, preserves the published signature, and never
   falls back to a compiler. Preparing output does not install the app.
 - This remains a beta, signed/notarized for Apple silicon. Stable/native
-  acceptance is incomplete. Source manifests retain 0.2.41; packaging sets the
-  beta version and Settings shows the running bundle version.
+  acceptance is incomplete. Source manifests name the next beta, 0.3.0-beta.30,
+  build 101; packaging sets the beta version and Settings shows the running
+  bundle version.
 - Both implementations remain in their current source trees. Shared app name,
   bundle ID and default data/preferences prevent safe normal-profile coexistence.
   Use only documented isolated QA profiles. Default distribution changes do not

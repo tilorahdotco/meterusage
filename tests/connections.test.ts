@@ -13,6 +13,7 @@ import { endpoints, httpTransport, type Command, type HTTP } from "../src/main/p
 import * as transport from "../src/main/providers/transport";
 import { parseRequest, projectSettings } from "../src/main/ipc";
 import { modelMacOSHost } from "./macos-host";
+import { appVersion } from "../src/main/version";
 
 modelMacOSHost();
 
@@ -576,7 +577,7 @@ it("uses the MeterUsage identity and bounded HTTP without provider CLI impersona
   const calls: RequestInit[] = [];
   const http = httpTransport(async (_url, init) => { calls.push(init!); return new Response('{"five_hour":{"used_percentage":0}}'); });
   await http(endpoints.claudeBootstrap, "claude", "sessionKey=synthetic-session");
-  expect(calls[0].redirect).toBe("error"); expect(calls[0].headers).toMatchObject({ "User-Agent": "meterusage/0.2.41" });
+  expect(calls[0].redirect).toBe("error"); expect(calls[0].headers).toMatchObject({ "User-Agent": `meterusage/${appVersion}` });
 });
 it("retains only numeric Claude allowance windows and preserves missing versus measured zero", () => {
   const q = desktopQuota('{"five_hour":{"utilization":0,"resets_at":"2026-10-07T13:00:00Z"},"seven_day":null,"metadata":"OMIT_METADATA"}', now);

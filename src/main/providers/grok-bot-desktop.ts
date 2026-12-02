@@ -5,6 +5,7 @@ import { selectJSON } from "../select-json";
 import { object } from "./parsers";
 import { decryptDesktop } from "./claude-desktop";
 import { type Command } from "./transport";
+import { appVersion } from "../version";
 import { Unavailable, failed, quota, window } from "../../domain/models";
 import { chromiumKey, decryptChromiumWindows, type Decrypt, type Unprotect } from "./windows-dpapi";
 
@@ -178,7 +179,7 @@ export function grokBotTransport(fetcher: typeof fetch = fetch): GrokBotRPC {
     try {
       bounded.throwIfAborted();
       if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) || token.length > 16384 || team !== undefined && (!/^(?:0|[1-9]\d*)$/.test(team) || !Number.isSafeInteger(Number(team)))) throw unavailable();
-      const response = await fetcher("https://api2.cursor.sh/aiserver.v1.DashboardService/GetSandUsageStatus", { method: "POST", body: "{}", redirect: "error", cache: "no-store", signal: bounded, headers: { "Content-Type": "application/json", "Connect-Protocol-Version": "1", "User-Agent": "MeterUsage/0.2.41", Authorization: `Bearer ${token}`, ...(team === undefined ? {} : { "x-cursor-team-id": team }) } });
+      const response = await fetcher("https://api2.cursor.sh/aiserver.v1.DashboardService/GetSandUsageStatus", { method: "POST", body: "{}", redirect: "error", cache: "no-store", signal: bounded, headers: { "Content-Type": "application/json", "Connect-Protocol-Version": "1", "User-Agent": `MeterUsage/${appVersion}`, Authorization: `Bearer ${token}`, ...(team === undefined ? {} : { "x-cursor-team-id": team }) } });
       if (response.status !== 200 || response.redirected) { await response.body?.cancel(); if ([401, 403].includes(response.status)) throw unavailable(); throw failed("grok"); }
       if (Number(response.headers.get("content-length")) > 1048576) { await response.body?.cancel(); throw failed("grok"); }
       const reader = response.body?.getReader(); if (!reader) throw failed("grok");

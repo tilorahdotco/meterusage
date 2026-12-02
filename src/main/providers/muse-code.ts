@@ -1,5 +1,6 @@
 import { Unavailable, quota, type QuotaWindow } from "../../domain/models";
 import { selectJSON } from "../select-json";
+import { appVersion } from "../version";
 import { object } from "./parsers";
 import { boundedChild, type CommandOptions } from "./transport";
 
@@ -52,6 +53,6 @@ export function museCodeRPC(binary: string, options: CommandOptions): Promise<st
         } catch { finish(unavailable()); return; }
       }
     });
-    write({ id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: "0.2.41" }, capabilities: { experimentalApi: true, userInputDialogs: false } } });
+    write({ id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: appVersion }, capabilities: { experimentalApi: true, userInputDialogs: false } } });
   });
 }

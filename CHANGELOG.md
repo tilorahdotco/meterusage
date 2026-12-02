@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## 2026-12-02
+
+- Prepare 0.3.0-beta.30, build 101. `package.json` and `electron-builder.yml` move from the Swift-era 0.2.41, build 46, to the next beta. Request User-Agent headers, CLI client info and copied diagnostics now read that version from `package.json` instead of a hardcoded 0.2.41.
+
 ## 2026-11-22
 
 - Publish 0.3.0-beta.29, build 100, for macOS, Windows and Linux from `2853a37` (meter text fits in every style, activity line graph). The macOS app was compiled on the Mac mini and signed on the fallback Mac. Pin installs and docs to it.

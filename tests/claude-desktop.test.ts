@@ -15,6 +15,7 @@ import { saveArchive } from "../src/main/history";
 import { primary, quota, window, Unavailable } from "../src/domain/models";
 import { ClaudeBrowserVerification, httpTransport, endpoints, claudeUsageURL, claudeResetURL, type Command, type HTTP, type Endpoint } from "../src/main/providers/transport";
 import * as transport from "../src/main/providers/transport";
+import { appVersion } from "../src/main/version";
 
 const account = "11111111-1111-1111-1111-111111111111", org = "22222222-2222-2222-2222-222222222222", other = "33333333-3333-3333-3333-333333333333";
 const now = Date.parse("2026-10-20T12:00:00Z"), password = "synthetic-password", identity = claudeIdentity(account, org);
@@ -342,7 +343,7 @@ it("sends Cookie only to fixed bootstrap and UUID-bound usage with bounded trans
   await http(endpoints.claudeBootstrap, "claude", credential().cookie);
   await http(claudeUsageURL(org), "claude", credential().cookie);
   for (const [, init] of fetcher.mock.calls) {
-    expect(init).toMatchObject({ redirect: "error", cache: "no-store", headers: { Cookie: credential().cookie, "User-Agent": "meterusage/0.2.41" } });
+    expect(init).toMatchObject({ redirect: "error", cache: "no-store", headers: { Cookie: credential().cookie, "User-Agent": `meterusage/${appVersion}` } });
     expect(init!.headers).not.toHaveProperty("Authorization"); expect(init!.headers).not.toHaveProperty("anthropic-beta");
     expect(init!.signal).toBeInstanceOf(AbortSignal);
   }
@@ -444,7 +445,7 @@ it.each(["cancel", "session-change"])("keeps %s safeguards after a challenge", a
 it.each([false, true])("uses native HTTP for consented Connect and selected-source polling (isolated=%s)", async isolated => {
   const f = await fixture(isolated);
   const fetcher = vi.fn<typeof fetch>(async (url, options) => {
-    expect(options).toMatchObject({ credentials: "omit", redirect: "error", cache: "no-store", headers: { Cookie: "sessionKey=synthetic-session", "User-Agent": "meterusage/0.2.41", Accept: "application/json" } });
+    expect(options).toMatchObject({ credentials: "omit", redirect: "error", cache: "no-store", headers: { Cookie: "sessionKey=synthetic-session", "User-Agent": `meterusage/${appVersion}`, Accept: "application/json" } });
     expect(options!.signal).toBeInstanceOf(AbortSignal);
     return new Response(url === endpoints.claudeBootstrap ? bootstrap() : '{"five_hour":{"utilization":25}}');
   });

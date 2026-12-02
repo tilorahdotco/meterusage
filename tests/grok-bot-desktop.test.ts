@@ -11,6 +11,7 @@ import { selectJSON } from "../src/main/select-json";
 import { projectSettings } from "../src/main/ipc";
 import { compose } from "../src/main/composition";
 import type { Command } from "../src/main/providers/transport";
+import { appVersion } from "../src/main/version";
 const now = Date.parse("2026-10-16T12:00:00Z"), roots: string[] = [];
 const password = "fixture-safe-storage", subject = "auth0|fixture-bot-account";
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -114,7 +115,7 @@ it("keeps measured zero, trial expiry and reported reset distinct without invent
 it("requests only the fixed Connect read with own headers and bounded sanitized failures", async () => {
   const fetcher = vi.fn(async () => new Response(paid)), signal = new AbortController().signal;
   expect(await grokBotTransport(fetcher)(token(), "2", signal)).toBe(paid);
-  expect(fetcher.mock.calls[0]).toEqual(["https://api2.cursor.sh/aiserver.v1.DashboardService/GetSandUsageStatus", expect.objectContaining({ method: "POST", body: "{}", redirect: "error", cache: "no-store", headers: { "Content-Type": "application/json", "Connect-Protocol-Version": "1", "User-Agent": "MeterUsage/0.2.41", Authorization: `Bearer ${token()}`, "x-cursor-team-id": "2" } })]);
+  expect(fetcher.mock.calls[0]).toEqual(["https://api2.cursor.sh/aiserver.v1.DashboardService/GetSandUsageStatus", expect.objectContaining({ method: "POST", body: "{}", redirect: "error", cache: "no-store", headers: { "Content-Type": "application/json", "Connect-Protocol-Version": "1", "User-Agent": `MeterUsage/${appVersion}`, Authorization: `Bearer ${token()}`, "x-cursor-team-id": "2" } })]);
   for (const status of [301, 302, 307, 308, 401, 403, 429, 500]) await expect(grokBotTransport(async () => new Response("SKIP", { status }))(token(), undefined, signal)).rejects.toMatchObject({ code: [401, 403].includes(status) ? "notSignedIn" : "failed" });
   const cancel = vi.fn();
   await expect(grokBotTransport(async () => new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(1048577)); }, cancel })))(token(), undefined, signal)).rejects.toThrow(); expect(cancel).toHaveBeenCalled();

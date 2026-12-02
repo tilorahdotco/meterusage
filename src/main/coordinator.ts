@@ -14,6 +14,7 @@ import { type Launch } from "./launch";
 import { type Source, compose, accountHome } from "./composition";
 import { HistoryStore, readArchive, saveArchive } from "./history";
 import { QuotaActivityStore } from "./quota-activity";
+import { appVersion } from "./version";
 import { limitsReport, canonicalJSON } from "../domain/report";
 import { claudeResetErrors } from "./providers/claude-desktop";
 type Kind = "accountActivity" | "quota" | "activity" | "usage" | "plan" | "status";
@@ -238,7 +239,7 @@ export class Coordinator {
       this.sources = this.sourceFactory(); this.backoffs.clear(); await this.refresh();
     } finally { this.clearingCache = false; this.publish(); }
   }
-  diagnostics(version = "0.2.41"): string {
+  diagnostics(version = appVersion): string {
     const describe = <T>(s: Loaded<T> | undefined) => !s || s.status === "idle" ? "not checked yet" : s.status === "value" ? "ok" : `unavailable (${s.code})`;
     const describeStatus = (s: Loaded<ServiceStatus> | undefined) => s?.status === "value" && s.value.stale
       ? `stale (last successful check: ${Math.max(0, Math.trunc((this.now() - s.value.checkedAt) / 1000))}s ago; Service status unavailable)` : describe(s);

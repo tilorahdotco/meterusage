@@ -2,7 +2,7 @@ appId: dev.meterusage.app
 productName: MeterUsage
 afterPack: Scripts/electron/after-pack.cjs
 asar: true
-buildVersion: "46"
+buildVersion: "101"
 directories:
   output: release
 files:

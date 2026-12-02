@@ -14,6 +14,7 @@ import { readAntigravityDesktop, antigravityRPC, type AntigravityRPC } from "./p
 import { cursorGrokQuota, cursorIdentity, readCursorCredential } from "./providers/cursor-grok";
 import { readGrokBotCredential, readGrokBotUsageCache, grokBotQuota, grokBotTransport, grokBotConnectionErrors, grokBotWindowsErrors, GrokBotFailure, type GrokBotRPC } from "./providers/grok-bot-desktop";
 import { selectJSON } from "./select-json";
+import { appVersion } from "./version";
 import { Unavailable, failed, resetCreditAvailable } from "../domain/models";
 import { providerKey, type ConnectionState, type ConnectionProvider } from "../shared/ipc";
 
@@ -61,7 +62,7 @@ export function connectCodex(binary: string, env: NodeJS.ProcessEnv, open: (url:
         } catch { finish(new Error("Codex sign-in unavailable")); return; }
       }
     });
-    write({ id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: "0.2.41" }, capabilities: { experimentalApi: true } } });
+    write({ id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: appVersion }, capabilities: { experimentalApi: true } } });
   });
 }
 
