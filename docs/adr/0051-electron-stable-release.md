@@ -62,12 +62,12 @@ Release (`--latest`).
 ## Verification
 
 - `pnpm typecheck`, `pnpm test`, `pnpm build`, `tests/scripts/make-app-tests.sh`,
-  and `.githooks/test-pre-commit.py` on Linux (`cjbb`) plus full GitHub Actions
+  and `.githooks/test-pre-commit.py` on a Linux host plus full GitHub Actions
   CI (`ci`, `linux`, `windows`).
 - Updater regression tests proving `0.3.0-beta.29` upgrades to stable `0.3.0`
   and `0.3.0` polls `/releases/latest` with `MeterUsage-<v>-mac-arm64.zip`.
 - Fresh demo UI screenshots and [ADR 0004](0004-side-notch-anchor-invariant.md)
-  two-height side-notch captures on `fleet-macmini`.
+  two-height side-notch captures on an Apple silicon Mac.
 - Signed, notarized, stapled, and Gatekeeper-verified macOS artifact, Windows
   release workflow smoke run, and Linux Xvfb + AppImage smoke checks for the
   exact `v0.3.0` release commit.

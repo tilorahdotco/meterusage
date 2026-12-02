@@ -250,15 +250,17 @@ describe("beta update channel", () => {
   it("graduates beta builds to stable 0.3.0 and lets stable builds update from -mac-arm64 assets on latest", async () => {
     const root = temp(), prefs = await Preferences.load({ demo: false, candidate: false, home: root, data: root, env: {} }, async (_binary, args) => { if (args[0] !== "write") throw new Error("absent fixture defaults"); return ""; }, "fixture.meterusage");
     await prefs.set("updateCheckEnabled", true);
+    const stable030 = beta("v0.3.0", { prerelease: false });
+    const beta29 = beta("v0.3.0-beta.29", { prerelease: true });
     let betaUrl = "";
-    const fromBeta = new Updater(prefs, "0.3.0-beta.29", () => {}, async u => { betaUrl = u; return Buffer.from(JSON.stringify([beta("v0.3.0"), beta("v0.3.0-beta.29")])); });
+    const fromBeta = new Updater(prefs, "0.3.0-beta.29", () => {}, async u => { betaUrl = u; return Buffer.from(JSON.stringify([stable030, beta29])); });
     await fromBeta.checkIfDue(Date.parse("2026-12-02T06:00:00Z"));
     expect(betaUrl).toBe(releasesEndpoint);
     expect(fromBeta.visible?.version).toBe("0.3.0");
     expect(fromBeta.visible?.asset.url).toBe("https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/MeterUsage-0.3.0-mac-arm64.zip");
 
     let stableUrl = "";
-    const fromStable = new Updater(prefs, "0.3.0", () => {}, async u => { stableUrl = u; return Buffer.from(JSON.stringify(beta("v0.3.1"))); });
+    const fromStable = new Updater(prefs, "0.3.0", () => {}, async u => { stableUrl = u; return Buffer.from(JSON.stringify(beta("v0.3.1", { prerelease: false }))); });
     await fromStable.checkIfDue(Date.parse("2026-12-02T08:00:00Z"));
     expect(stableUrl).toBe(releaseEndpoint);
     expect(fromStable.visible?.version).toBe("0.3.1");
