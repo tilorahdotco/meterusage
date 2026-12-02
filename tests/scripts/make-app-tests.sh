@@ -87,9 +87,9 @@ run_case() {
         test ! -s "${WORK}/calls" || { echo 'FAIL: legacy source option ran tools' >&2; exit 1; }
     fi
     if [ "$expected" -eq 0 ]; then
-        grep -Fqx 'https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0-beta.29/MeterUsage-0.3.0-beta.29-mac-arm64.zip' "${WORK}/url-args" || { echo 'FAIL: default Electron beta asset URL' >&2; exit 1; }
-        grep -q '^27d373bd7506b1ad555cd8f369cef2bf38d93fbac38a6f40c775d044958c2b5d  ' "${WORK}/digest-input" || { echo 'FAIL: default Electron beta digest' >&2; exit 1; }
-        grep -Fq 'MeterUsage 0.3.0-beta.29' "${WORK}/output"
+        grep -Fqx 'https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/MeterUsage-0.3.0-mac-arm64.zip' "${WORK}/url-args" || { echo 'FAIL: default Electron asset URL' >&2; exit 1; }
+        grep -q '^4cd05a7a9ef04769dce9d53e6f300ff77b42663c73295f0a6224703b85f3fa8e  ' "${WORK}/digest-input" || { echo 'FAIL: default Electron digest' >&2; exit 1; }
+        grep -Fq 'MeterUsage 0.3.0' "${WORK}/output"
         test "$(grep -c '^--verify$' "${WORK}/sign-args")" -eq 2
         if grep -Eq '^--(force|sign)$' "${WORK}/sign-args"; then echo 'FAIL: default path changed the published signature' >&2; exit 1; fi
         test -x "${WORK}/repo/dist/MeterUsage.app/Contents/MacOS/meterusage"

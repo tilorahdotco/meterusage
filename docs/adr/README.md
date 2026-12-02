@@ -2,8 +2,9 @@
 
 This directory records decisions that affect repository work. Read an ADR before changing a documented decision. Add a new numbered ADR for a new decision; do not rewrite an accepted decision to fit a later change.
 
-The [version strategy](../VERSIONS.md) offers Electron beta by default and
-retains historical Swift recovery material under [ADR 0034](0034-electron-beta-default.md).
+The [version strategy](../VERSIONS.md) offers stable Electron **0.3.0** as the
+default public release and retains historical Swift recovery material under
+[ADR 0051](0051-electron-stable-release.md) and [ADR 0034](0034-electron-beta-default.md).
 [ADR 0024](0024-electron-primary-swift-retirement.md)
 amends the long-term development direction. ADR 0010's shared identity,
 compatibility and acceptance requirements remain in force. The

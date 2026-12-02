@@ -1,18 +1,19 @@
-# MeterUsage Electron beta
+# MeterUsage Electron app
 
 Electron is the sole offered app, default download and active target for new
-MeterUsage features. Historical Swift source/releases remain recovery/reference
-material under [ADR 0034](../adr/0034-electron-beta-default.md).
+MeterUsage features. Historical Swift source/releases remain archived recovery
+and reference material under [ADR 0051](../adr/0051-electron-stable-release.md).
 
-The default public beta is **0.3.0-beta.29, build 100**, for Apple silicon and
-macOS 13+. Use the [beta installation guide](../BETA.md) or run
-`Scripts/make-app.sh` for verified prebuilt preparation. The ZIP is Developer ID
-signed and notarized. Source manifests target stable `0.3.0`, build 101
+The current public stable release is **0.3.0, build 101**, for Apple silicon and
+macOS 13+ (with unsigned x64 builds for Windows and Linux). Use the
+[release installation guide](../BETA.md) or run
+`Scripts/make-app.sh` for verified prebuilt preparation. The macOS ZIP is Developer ID
+signed, notarized and stapled. Source manifests carry `0.3.0`, build 101
 ([ADR 0051](../adr/0051-electron-stable-release.md)); packaging sets the bundle
 version and Settings shows the running bundle version. Legacy Swift builds only
 from `legacy/swift/` (ADR 0045).
 
-See the [current beta screenshots](../SCREENSHOTS.md) for Usage, notch and Settings.
+See the [current screenshots](../SCREENSHOTS.md) for Usage, notch and Settings.
 
 ## Source choices
 

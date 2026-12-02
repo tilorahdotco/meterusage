@@ -1,12 +1,12 @@
 # MeterUsage versions
 
-Electron **0.3.0-beta.29, build 100** is the sole offered distribution and default
-installer download. It remains a beta, with stable acceptance open. New features
+Electron **0.3.0, build 101** is the public stable release (`--latest`) and default
+installer download ([ADR 0051](adr/0051-electron-stable-release.md)). New features
 target Electron. Historical Swift 0.2.41 releases and the frozen Swift source
-under `legacy/swift/` remain recovery/reference material
+under `legacy/swift/` remain archived recovery/reference material
 ([ADR 0045](adr/0045-swift-moved-to-legacy.md)).
-See the [beta download](BETA.md), [historical Swift reference](../legacy/swift/README.md)
-and [distribution decision](adr/0034-electron-beta-default.md).
+See the [release download guide](BETA.md), [historical Swift reference](../legacy/swift/README.md)
+and [stable release decision](adr/0051-electron-stable-release.md).
 
 The Electron source stack is on main through [PR #76](https://github.com/tilorahdotco/meterusage/pull/76),
 merge `0d514dd`. That integration preserves the newer Swift reporting source and
@@ -71,10 +71,17 @@ with a local icon, Install/Retry and Dismiss. Busy requests/downloads/installs
 disable both actions. Dismissed, disabled, demo and absent offers stay hidden
 through the existing updater projection.
 
-## Stable cutover checklist
+## Stable cutover and legacy Swift upgrade boundary
 
-Stable Electron publication is pending. Source inspection establishes the
-following requirements; it does not prove an installed Swift upgrade.
+Stable Electron **0.3.0 (build 101)** is now published as `/releases/latest`
+under [ADR 0051](adr/0051-electron-stable-release.md), using
+`MeterUsage-0.3.0-mac-arm64.zip`. Keeping the `-mac-arm64.zip` suffix upgrades
+all Electron beta 12 through beta 29 and future stable Electron builds while
+avoiding Swift 0.2.41's unverified auto-updater (which expects unsuffixed
+`MeterUsage-<version>.zip` and runs `codesign --force --deep -s -`). Legacy
+Swift 0.2.41 users migrate manually. If an automatic Swift-to-Electron
+transition is ever enabled in a later release, it still requires the checks
+below:
 
 - Publish the intended stable ZIP as `MeterUsage-0.3.0.zip`, with GitHub's
   `sha256:` asset digest. The Swift 0.2.41 updater selects only

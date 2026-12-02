@@ -44,8 +44,8 @@ if [ "$(uname -m)" != arm64 ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null ||
 fi
 
 # Pin the reviewed release and digest together; never fall back to a build.
-RELEASE_VERSION="0.3.0-beta.29"
-RELEASE_SHA256="27d373bd7506b1ad555cd8f369cef2bf38d93fbac38a6f40c775d044958c2b5d"
+RELEASE_VERSION="0.3.0"
+RELEASE_SHA256="4cd05a7a9ef04769dce9d53e6f300ff77b42663c73295f0a6224703b85f3fa8e"
 RELEASE_URL="https://github.com/tilorahdotco/meterusage/releases/download/v${RELEASE_VERSION}/MeterUsage-${RELEASE_VERSION}-mac-arm64.zip"
 TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/meterusage-download.XXXXXX")"
 STAGING_DIR=""
