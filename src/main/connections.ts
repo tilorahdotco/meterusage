@@ -62,7 +62,7 @@ export function connectCodex(binary: string, env: NodeJS.ProcessEnv, open: (url:
         } catch { finish(new Error("Codex sign-in unavailable")); return; }
       }
     });
-    write({ id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: appVersion }, capabilities: { experimentalApi: true } } });
+    write({ id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: appVersion() }, capabilities: { experimentalApi: true } } });
   });
 }
 

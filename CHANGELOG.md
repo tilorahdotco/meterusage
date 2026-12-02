@@ -6,7 +6,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## 2026-12-02
 
-- Prepare 0.3.0-beta.30, build 101. `package.json` and `electron-builder.yml` move from the Swift-era 0.2.41, build 46, to the next beta. Request User-Agent headers, CLI client info and copied diagnostics now read that version from `package.json` instead of a hardcoded 0.2.41.
+- Prepare 0.3.0-beta.30, build 101. `package.json` and `electron-builder.yml` move from the Swift-era 0.2.41, build 46, to the next beta. Request User-Agent headers, CLI client info and copied diagnostics now report the running app's version (the packaged bundle version, or `package.json` outside Electron) instead of a hardcoded 0.2.41.
 
 ## 2026-11-22
 

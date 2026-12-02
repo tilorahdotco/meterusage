@@ -83,7 +83,7 @@ it.each(routes)("keeps the exact $provider byte limit and successful requests un
   const fetcher = vi.fn<typeof fetch>(async (_url, init) => { signal = init!.signal!; return new Response(payload); });
   expect(await httpTransport(fetcher)(url, provider, key)).toBe(payload);
   expect(signal.aborted).toBe(false); expect(timeout).toHaveBeenCalledWith(30000);
-  expect(fetcher.mock.calls[0][1]).toMatchObject({ redirect: "error", cache: "no-store", headers: { Accept: "application/json", "User-Agent": `meterusage/${appVersion}` } });
+  expect(fetcher.mock.calls[0][1]).toMatchObject({ redirect: "error", cache: "no-store", headers: { Accept: "application/json", "User-Agent": `meterusage/${appVersion()}` } });
 });
 it.each(routes)("aborts $provider at one byte over its existing limit", async ({ url, provider, key, limit }) => {
   const f = fixture(limit + 1);

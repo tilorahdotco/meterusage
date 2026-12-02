@@ -109,7 +109,7 @@ export async function codexRPC(binary: string, options: CommandOptions, creditID
         } else if (id === 2 && initialized) finish(line);
       }
     });
-    write({ jsonrpc: "2.0", id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: appVersion }, capabilities: { experimentalApi: true } } });
+    write({ jsonrpc: "2.0", id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: appVersion() }, capabilities: { experimentalApi: true } } });
   });
 }
 export const endpoints = {
@@ -160,7 +160,7 @@ export function httpTransport(fetcher: typeof fetch = fetch): HTTP {
       if (claude && (provider !== "claude" || !key || !/^sessionKey=[A-Za-z0-9._~-]{1,16384}$/.test(key)) || !claude && key?.startsWith("sessionKey=")) throw new Unavailable("notSignedIn", "Claude Desktop");
       const cursor = url === endpoints.cursorIdentity || url === endpoints.cursorGrok;
       if (cursor && (provider !== "grok" || !key || key.length > 17000 || !/^WorkosCursorSessionToken=[A-Za-z0-9._-]+%3A%3A[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key))) throw new Unavailable("notSignedIn", "Grok Bot via Cursor");
-      response = await fetcher(url, { signal: boundedSignal, redirect: "error", cache: "no-store", ...(url === endpoints.cursorGrok ? { method: "POST", body: "{}" } : reset ? { method: "POST", body } : {}), headers: { Accept: "application/json", "User-Agent": `meterusage/${appVersion}`, ...(url === endpoints.cursorGrok ? { "Content-Type": "application/json", Origin: "https://cursor.com" } : reset ? { "Content-Type": "application/json", Origin: "https://claude.ai" } : {}), ...(key ? cursor || claude ? { Cookie: key } : { Authorization: `Bearer ${key}` } : {}) } });
+      response = await fetcher(url, { signal: boundedSignal, redirect: "error", cache: "no-store", ...(url === endpoints.cursorGrok ? { method: "POST", body: "{}" } : reset ? { method: "POST", body } : {}), headers: { Accept: "application/json", "User-Agent": `meterusage/${appVersion()}`, ...(url === endpoints.cursorGrok ? { "Content-Type": "application/json", Origin: "https://cursor.com" } : reset ? { "Content-Type": "application/json", Origin: "https://claude.ai" } : {}), ...(key ? cursor || claude ? { Cookie: key } : { Authorization: `Bearer ${key}` } : {}) } });
       boundedSignal.throwIfAborted();
       if (claude && response.status === 403 && response.headers.get("cf-mitigated") === "challenge") throw new ClaudeBrowserVerification();
       if (cursor && response.status === 403) throw new Unavailable("notSignedIn", "Grok Bot via Cursor");

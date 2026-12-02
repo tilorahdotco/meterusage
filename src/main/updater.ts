@@ -64,7 +64,7 @@ export async function fetchUpdate(url: string, maxBytes: number, signal?: AbortS
   try {
     for (let redirects = 0; redirects <= 3; redirects++) {
       if (!allowed(target)) throw new Error("Invalid update host");
-      const response = await fetch(target, { redirect: "manual", signal: controller.signal, headers: { Accept: "application/json", "User-Agent": `meterusage/${appVersion}` } });
+      const response = await fetch(target, { redirect: "manual", signal: controller.signal, headers: { Accept: "application/json", "User-Agent": `meterusage/${appVersion()}` } });
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         await response.body?.cancel(); const next = response.headers.get("location"); if (!next) throw new Error("Invalid redirect"); target = new URL(next, target); continue;
       }

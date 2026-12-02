@@ -53,6 +53,6 @@ export function museCodeRPC(binary: string, options: CommandOptions): Promise<st
         } catch { finish(unavailable()); return; }
       }
     });
-    write({ id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: appVersion }, capabilities: { experimentalApi: true, userInputDialogs: false } } });
+    write({ id: 1, method: "initialize", params: { clientInfo: { name: "meterusage", version: appVersion() }, capabilities: { experimentalApi: true, userInputDialogs: false } } });
   });
 }

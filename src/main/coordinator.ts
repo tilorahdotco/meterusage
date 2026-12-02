@@ -239,7 +239,7 @@ export class Coordinator {
       this.sources = this.sourceFactory(); this.backoffs.clear(); await this.refresh();
     } finally { this.clearingCache = false; this.publish(); }
   }
-  diagnostics(version = appVersion): string {
+  diagnostics(version = appVersion()): string {
     const describe = <T>(s: Loaded<T> | undefined) => !s || s.status === "idle" ? "not checked yet" : s.status === "value" ? "ok" : `unavailable (${s.code})`;
     const describeStatus = (s: Loaded<ServiceStatus> | undefined) => s?.status === "value" && s.value.stale
       ? `stale (last successful check: ${Math.max(0, Math.trunc((this.now() - s.value.checkedAt) / 1000))}s ago; Service status unavailable)` : describe(s);

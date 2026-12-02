@@ -20,6 +20,7 @@ import { NotchFold } from "./notch-fold";
 import { Updater, removeStagedInstallers, windowsInstallation, type Release } from "./updater";
 import { autostartEnabled, autostartExecutable, setAutostart } from "./linux-autostart";
 import { runJSON } from "./cli";
+import { useAppVersion } from "./version";
 import { channel, stateChannel, statusPages, companionGuide, panelScales, PanelSize, type ViewState, type Surface, type Request, type Reply } from "../shared/ipc";
 import { parseRequest, trustedSender, projectSettings, shareSnapshot } from "./ipc";
 import { providers, slotKey } from "../domain/models";
@@ -36,6 +37,7 @@ const args = process.argv.slice(1);
 const desktopHelper = app.isPackaged ? join(process.resourcesPath, "desktop-keychain") : join(__dirname, "../../build/desktop-keychain");
 void main().catch(() => { process.stderr.write("MeterUsage could not start.\n"); app.exit(1); });
 async function main() {
+  useAppVersion(app.getVersion());
   const json = args.includes("json") || args.includes("--json");
   const launch = launchConfiguration(args, process.env, undefined, !json && (macShell || linuxShell));
   // Validate isolation before Electron creates a session or contacts a singleton socket.

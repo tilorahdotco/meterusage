@@ -642,7 +642,7 @@ it.each(["duplicate", "invalid", "nested", "json"])("handles isolated profile st
   const application = Object.assign(new EventEmitter(), {
     isPackaged: false, setName: vi.fn(), setPath: vi.fn(),
     whenReady: vi.fn(() => Promise.resolve()), requestSingleInstanceLock: vi.fn(() => false),
-    quit: vi.fn(), exit: vi.fn(),
+    getVersion: () => "0.0.0", quit: vi.fn(), exit: vi.fn(),
   });
   const load = vi.fn(), runJSON = vi.fn();
   const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
@@ -810,7 +810,7 @@ it("keeps JSON startup outside app readiness and native sessions", async () => {
   vi.resetModules();
   const argv = process.argv, platform = Object.getOwnPropertyDescriptor(process, "platform")!;
   const fromPartition = vi.fn(() => { throw new Error("JSON cannot create a native session"); });
-  const application = { isPackaged: false, setName: vi.fn(), whenReady: vi.fn(), exit: vi.fn() };
+  const application = { isPackaged: false, setName: vi.fn(), whenReady: vi.fn(), getVersion: () => "0.0.0", exit: vi.fn() };
   const runJSON = vi.fn(async () => "synthetic-report"), load = vi.fn();
   vi.doMock("electron", () => ({ app: application, session: { fromPartition } }));
   vi.doMock("../src/main/launch", () => ({ launchConfiguration: () => ({ demo: false, candidate: false }) }));
