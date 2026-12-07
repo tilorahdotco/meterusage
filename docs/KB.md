@@ -252,6 +252,6 @@ remain in the retained Swift tree. Their diagnostic payload and user flow
 differ from Electron. See [the Swift reporting contract](../legacy/swift/REPORTING.md)
 and its activation evidence; this does not add them to Swift 0.2.41.
 
-## Instabox Actions runners
+## Actions runners
 
-Ubuntu jobs in `.github/workflows` use `instabox-medium` instead of GitHub-hosted runners. Job steps, triggers, permissions and timeouts are unchanged. No macOS job remains; the Swift CI job was removed by ADR 0045. Source configuration alone does not prove execution on Instabox.
+This is a public repository, so every job in `.github/workflows` runs on a GitHub-hosted runner: `ubuntu-latest` for CI, security, PR-Agent and closure-comment jobs, and `windows-latest` for the Windows jobs in `ci.yml` and `windows-release.yml` (ADR 0038). There are no self-hosted runners (the earlier `instabox-medium` setting was removed), and no macOS job remains; the Swift CI job was removed by ADR 0045. `windows-release.yml` serializes runs per ref without cancelling an in-flight release build, and `closure-comment.yml` cancels a superseded run for the same pull request or issue.

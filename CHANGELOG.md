@@ -9,6 +9,10 @@ follows [Semantic Versioning](https://semver.org/).
 - Publish **0.3.0, build 101** as the first public stable Electron release (`--latest`) for macOS (Developer ID signed and notarized), Windows (unsigned, run `46822542162`), and Linux (unsigned, Xvfb + AppImage smoke passed) from `f92151c` ([ADR 0051](docs/adr/0051-electron-stable-release.md)). Pin `Scripts/make-app.sh`, `README.md`, and docs to `0.3.0`, refresh native macOS screenshots, and verify ADR 0004 two-height side-notch anchoring. Keeping the `-mac-arm64.zip` asset name upgrades Electron beta 12 through beta 29 and future stable Electron builds while keeping legacy Swift 0.2.41 from running its unverified ad-hoc re-signing updater. Grok and API connections retain feature-level Beta labels.
 - Request User-Agent headers, CLI client info and copied diagnostics now report the running app's version (the packaged bundle version, or `package.json` outside Electron) instead of a hardcoded 0.2.41.
 
+## 2026-12-07
+
+- Internal. Nothing changes for you. Correct the knowledge base's runner note: every workflow job runs on a GitHub-hosted runner, not `instabox-medium`. The Windows release build now queues runs for the same ref without cancelling one in flight, and the closure-comment workflow cancels a superseded run for the same pull request or issue.
+
 ## 2026-11-22
 
 - Publish 0.3.0-beta.29, build 100, for macOS, Windows and Linux from `2853a37` (meter text fits in every style, activity line graph). The macOS app was compiled on the Mac mini and signed on the fallback Mac. Pin installs and docs to it.
