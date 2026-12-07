@@ -8,6 +8,11 @@ permissions:
   issues: write
   pull-requests: write
   contents: read
+concurrency:
+  # One run per closed pull request or issue; a superseded run is cancelled.
+  group: closure-comment-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   closure:
     uses: tilorahdotco/.github/.github/workflows/closure-comment.yml@9ebae6c1c5b4b562911fb53da531192cf73f8a74 # main
