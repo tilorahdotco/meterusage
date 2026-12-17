@@ -8,7 +8,9 @@ import { tmpdir } from "node:os";
 
 // macOS temp roots sit under /var, a symlink to /private/var. Product code rejects symlinked
 // ancestors, so tests must create fixtures under the resolved root. os.tmpdir() reads TMPDIR on POSIX.
-const testTempRoot = process.platform === "win32" ? {} : { TMPDIR: realpathSync(tmpdir()) };
+// A TMPDIR that names a missing folder must not stop the config from loading (dev and build read it too).
+const resolvedTmp = (() => { try { return realpathSync(tmpdir()); } catch { return tmpdir(); } })();
+const testTempRoot = process.platform === "win32" ? {} : { TMPDIR: resolvedTmp };
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
