@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## 2026-12-17
+
+- Internal. Nothing changes for you. The test suite now creates its temporary fixtures under the resolved temp root, so it passes on macOS, where `/var` is a symlink to `/private/var`, and finishes in about 7 seconds instead of about 2 minutes. No product code changed.
+
 ## 2026-12-02
 
 - Publish **0.3.0, build 101** as the first public stable Electron release (`--latest`) for macOS (Developer ID signed and notarized), Windows (unsigned, run `46822542162`), and Linux (unsigned, Xvfb + AppImage smoke passed) from `f92151c` ([ADR 0051](docs/adr/0051-electron-stable-release.md)). Pin `Scripts/make-app.sh`, `README.md`, and docs to `0.3.0`, refresh native macOS screenshots, and verify ADR 0004 two-height side-notch anchoring. Keeping the `-mac-arm64.zip` asset name upgrades Electron beta 12 through beta 29 and future stable Electron builds while keeping legacy Swift 0.2.41 from running its unverified ad-hoc re-signing updater. Grok and API connections retain feature-level Beta labels.
