@@ -88,7 +88,7 @@ run_case() {
     fi
     if [ "$expected" -eq 0 ]; then
         grep -Fqx 'https://github.com/tilorahdotco/meterusage/releases/download/v0.3.1/MeterUsage-0.3.1-mac-arm64.zip' "${WORK}/url-args" || { echo 'FAIL: default Electron asset URL' >&2; exit 1; }
-        grep -q '^99364d60261a2f28eb51141a5a66d8764176b205e1a53c60937a33f9bc54eba4  ' "${WORK}/digest-input" || { echo 'FAIL: default Electron digest' >&2; exit 1; }
+        grep -q '^209c25b64838558a0daad917d0d5495fd957ca2d5fa80f16bc3b0af18b566206  ' "${WORK}/digest-input" || { echo 'FAIL: default Electron digest' >&2; exit 1; }
         grep -Fq 'MeterUsage 0.3.1' "${WORK}/output"
         test "$(grep -c '^--verify$' "${WORK}/sign-args")" -eq 2
         if grep -Eq '^--(force|sign)$' "${WORK}/sign-args"; then echo 'FAIL: default path changed the published signature' >&2; exit 1; fi

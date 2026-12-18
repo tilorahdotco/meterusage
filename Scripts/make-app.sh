@@ -45,7 +45,7 @@ fi
 
 # Pin the reviewed release and digest together; never fall back to a build.
 RELEASE_VERSION="0.3.1"
-RELEASE_SHA256="99364d60261a2f28eb51141a5a66d8764176b205e1a53c60937a33f9bc54eba4"
+RELEASE_SHA256="209c25b64838558a0daad917d0d5495fd957ca2d5fa80f16bc3b0af18b566206"
 RELEASE_URL="https://github.com/tilorahdotco/meterusage/releases/download/v${RELEASE_VERSION}/MeterUsage-${RELEASE_VERSION}-mac-arm64.zip"
 TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/meterusage-download.XXXXXX")"
 STAGING_DIR=""

@@ -6,6 +6,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## 2026-12-18
 
+- Replace the macOS ZIP of the 0.3.1 release. The first upload carried 866 `__MACOSX/` resource-fork entries, so the in-app updater rejected it and every update from 0.3.0 on macOS failed with "Retry update". The new ZIP holds the same notarized, stapled app (CDHash `e72a4f8b…`), packed with `ditto --norsrc`. Its SHA-256 is `209c25b6…8b566206`; `SHA256SUMS`, `Scripts/make-app.sh` and the docs now use it. Windows and Linux assets are unchanged.
 - Publish **0.3.1, build 102** as the stable release (`--latest`) for macOS (Developer ID signed, notarized `cb6173cc`, stapled), Windows (unsigned, run `50372341952`) and Linux (unsigned, Xvfb + AppImage smoke passed) from `333534f`. Pin `Scripts/make-app.sh`, README and docs to `0.3.1`.
 - Set the app version to 0.3.1 (build 102) for the next stable release, which carries the card and Settings text cuts from #153 and #154.
 - Cards drop three more parts. The service status row stays hidden while every provider is healthy and appears only for an incident. Activity charts lose the Day/Week/Total toggle and show days. The "Recorded activity" figures and "More activity" are gone, and so is the Activity statistics setting.
