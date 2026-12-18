@@ -25,9 +25,11 @@ not in use. To check right away, right-click the menu bar icon and choose
 **Check for Updates…**.
 
 - **Upgrading:** stable `0.3.0` and Electron `0.3.0-beta.12` through `beta.29`
-  are offered `0.3.1` by the in-app updater: an update notice by default, or a
-  background install when **Install updates automatically** is on. Earlier betas
-  (`beta.1` through `beta.11`) need one manual install.
+  on macOS and Windows are offered `0.3.1` by the in-app updater: an update
+  notice by default, or a background install when **Install updates
+  automatically** is on. Linux has no updater yet; download the new AppImage or
+  tarball manually. Earlier betas (`beta.1` through `beta.11`) need one manual
+  install.
 - **Upgrading from legacy Swift 0.2.41:** quit the legacy app and install
   `MeterUsage-0.3.1-mac-arm64.zip` manually. See [ADR 0051](docs/adr/0051-electron-stable-release.md).
 
