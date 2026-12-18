@@ -72,3 +72,13 @@ corner stayed at screen point (1916, 30) collapsed and with either card open
 and `screenY` (collapsed: x 1880, width 36; open: x 1660, width 256). The captures show window content through Chromium DevTools, without
 window chrome or the menu bar. Native notch captures for the other seven styles
 and a Windows check remain separate acceptance gates.
+
+## Amendment 2026-12-18: fewer card controls
+
+The service status row is hidden while every provider is healthy. During an
+incident, a stale reading or a failure it shows as before, with every provider's
+row, label and status-page link. Cards drop the Day/Week/Total chart toggle and
+show daily cells only; the domain's weekly and cumulative grids stay for other
+callers. Cards also drop the Recorded activity figures and More activity, and
+Settings drops the Activity statistics toggle. These remove repeated or rarely
+needed detail from a surface people read many times a day.

@@ -444,7 +444,7 @@ it("shows idle and failed public status sources without inventing unsupported pr
   view.snapshot.refreshing = true;
   expect(renderApp(view)).toContain("Checking…");
   view.snapshot.refreshing = false; view.snapshot.statuses.codex = { status: "idle" };
-  expect(renderApp(view)).toContain("Not checked yet");
+  expect(renderApp(view)).not.toContain("Not checked yet"); expect(renderApp(view)).not.toContain('aria-label="Service status"');
 });
 
 it("shows the age of the last successful public status check", () => {
@@ -527,20 +527,17 @@ it("sizes reset controls with the compact detail footer while retaining the acco
   expect(css).toMatch(/\.detail-card footer button, \.reset-credit button \{ font-size: 11px; \}/);
 });
 
-it.each(["daily", "weekly", "cumulative"])("exposes exact heatmap values on hover and focus with %s scope", mode => {
+it("exposes exact daily heatmap values on hover and focus without a view toggle", () => {
   const view = state(), day = localDay(now);
   const daily = [{ day, tokens: tokens({ output: 1234567 }), sessionCount: 2, estimatedCostUSD: 0 }];
   view.snapshot.activities.codex = value({ provider: "codex", scannedAt: now, sessions: [], daily, telemetry: telemetry([], daily, now) });
   view.snapshot.appearance.heatmap = true; view.snapshot.appearance.codexHeatmap = true;
-  vi.mocked(useState).mockReturnValueOnce([mode, () => {}]);
   const markup = renderToStaticMarkup(createElement(ProviderCard, { slot: primary("codex"), state: view, action: async () => {}, detail: true }));
-  const date = (at: number) => new Date(at).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
-  const scope = mode === "weekly" ? `Week of ${date(shiftDay(day, -new Date(day).getDay()))}` : mode === "cumulative" ? `Through ${date(day)}` : date(day);
+  const scope = new Date(day).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
   expect(markup).toContain(`tabindex="-1" role="img" aria-label="${scope}: ${new Intl.NumberFormat().format(1234567)} tokens, 2 sessions"`);
   expect(markup).toContain(`title="${scope}: ${new Intl.NumberFormat().format(1234567)} tokens, 2 sessions"`);
   expect(markup).toContain(`data-readout="${scope} · 1.2M tokens · 2 sessions"`);
-  expect(markup).toContain('aria-label="Heatmap view"');
-  for (const [name, short] of [["daily", "Day"], ["weekly", "Week"], ["cumulative", "Total"]]) expect(markup).toMatch(new RegExp(`aria-pressed="${name === mode}"[^>]*aria-label="${name === "cumulative" ? "Cumulative" : name[0].toUpperCase() + name.slice(1)}"[^>]*>${short}</button>`));
+  expect(markup).not.toContain("Heatmap view"); expect(markup).not.toContain(">Week</button>");
   const css = readFileSync("src/renderer/style.css", "utf8");
   expect(markup).toContain('class="heatmap-readout"');
   expect(css).not.toContain("--readout-height");
@@ -652,7 +649,7 @@ it("keeps static exports free of actions and selectors while retaining credit an
   const daily = [{ day, tokens: tokens({ output: 1234567 }), sessionCount: 2, estimatedCostUSD: 0 }];
   view.snapshot.activities.codex = value({ provider: "codex", scannedAt: now, sessions: [], daily, telemetry: telemetry([], daily, now) });
   const live = renderApp(view, "notch"), exported = renderApp(view, "share");
-  for (const action of ["Use reset", "Share card", "Heatmap view"]) {
+  for (const action of ["Use reset", "Share card"]) {
     expect(live).toContain(action); expect(exported).not.toContain(action);
   }
   expect(exported).not.toMatch(/<(button|select)\b/);
@@ -661,7 +658,7 @@ it("keeps static exports free of actions and selectors while retaining credit an
   }
 });
 
-it("distinguishes recorded history from local activity without changing their values or inventing scope", () => {
+it("keeps local activity figures and drops the recorded-activity block", () => {
   const view = state(), daily = [{ day: localDay(now), tokens: tokens({ output: 100 }), sessionCount: 2, estimatedCostUSD: 0 }];
   view.snapshot.appearance.telemetry = true;
   view.snapshot.activities.codex = value({ provider: "codex", scannedAt: now, sessions: [], daily, telemetry: telemetry([{ startedAt: now, tokens: 50, messageCount: 3 }, { startedAt: now, tokens: 50, messageCount: 1 }], daily, now) });
@@ -672,9 +669,7 @@ it("distinguishes recorded history from local activity without changing their va
     expect(markup).toContain('<h3>Activity on this Mac</h3>');
     expect(markup).toContain('<dt>Sessions</dt><dd>9</dd>');
     expect(markup).toContain('<dt>Messages</dt><dd>7</dd>');
-    expect(markup).toContain('<h3>Recorded activity</h3>');
-    expect(markup).toContain('<dt>Recorded sessions</dt><dd>2</dd>');
-    expect(markup).toContain('<dt>Recorded messages</dt><dd>4</dd>');
+    expect(markup).not.toContain("Recorded activity"); expect(markup).not.toContain("Recorded sessions");
   }
   view.snapshot.activities.codex = value({ provider: "codex", scannedAt: now, sessions: [], daily, telemetry: telemetry([], daily, now) });
   expect(renderApp(view)).not.toContain("Recorded sessions"); expect(renderApp(view)).not.toContain("Recorded messages");
@@ -738,7 +733,7 @@ it("renders the preferred provider groups in Settings, usage, tray and notch", (
     const second = surface === "settings" ? 'aria-label="Reorder Codex"' : surface === "notch" ? 'aria-label="Show Codex details' : surface === "tray" ? "22%" : 'title="Codex"';
     expect(markup.indexOf(first), surface).toBeGreaterThanOrEqual(0); expect(markup.indexOf(first)).toBeLessThan(markup.indexOf(second));
   }
-  s.statuses = { codex: { status: "idle" }, claude: { status: "idle" } };
+  s.statuses = { codex: missing(new Unavailable("offline"), "codex"), claude: missing(new Unavailable("offline"), "claude") };
   const markup = renderApp(view);
   expect(markup.indexOf("<strong>Claude</strong>")).toBeLessThan(markup.indexOf("<strong>Codex</strong>"));
 });
@@ -976,24 +971,22 @@ it("distinguishes unnamed accounts in usage tab names and tooltips", () => {
   }
   expect(markup).not.toContain('aria-label="Claude · Account"');
 });
-it("keeps live secondary activity collapsed while shared cards retain all metrics", () => {
+it("shows one activity chart and no recorded-activity figures, live or shared", () => {
   const view = state(), daily = [{ day: localDay(now), tokens: tokens({ output: 100 }), sessionCount: 2, estimatedCostUSD: 0 }];
-  view.snapshot.appearance.telemetry = view.snapshot.appearance.heatmap = view.snapshot.appearance.codexHeatmap = true;
+  view.snapshot.appearance.telemetry = view.snapshot.appearance.chart = view.snapshot.appearance.heatmap = view.snapshot.appearance.codexHeatmap = true;
   view.snapshot.activities.codex = value({ provider: "codex", scannedAt: now, sessions: [], daily, telemetry: telemetry([], daily, now) });
-  for (const detail of [false, true]) {
-    const markup = renderToStaticMarkup(createElement(ProviderCard, { slot: primary("codex"), state: view, action: async () => {}, detail }));
-    expect(markup).toContain('<details class="activity-details"><summary>More activity</summary>');
-    const visible = markup.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g, "");
-    expect(visible).toContain("Today tokens"); expect(visible).toContain("Last 30 days");
-    expect(visible).not.toContain("Lifetime tokens");
-    expect(visible).toContain('aria-label="5-hour quota used"'); expect(visible).toContain('class="activity-heatmap"');
-    const shared = renderToStaticMarkup(createElement(ProviderCard, { slot: primary("codex"), state: view, action: async () => {}, detail, staticExport: true }));
-    expect(shared).not.toContain("More activity"); expect(shared).toContain("Lifetime tokens");
+  for (const staticExport of [false, true]) {
+    const markup = renderToStaticMarkup(createElement(ProviderCard, { slot: primary("codex"), state: view, action: async () => {}, detail: true, staticExport }));
+    for (const text of ["More activity", "Today tokens", "Last 30 days", "Lifetime tokens", 'class="sparkline"']) expect(markup).not.toContain(text);
+    expect(markup).toContain('class="activity-heatmap"');
   }
+  view.snapshot.appearance.heatmap = view.snapshot.appearance.codexHeatmap = false;
+  expect(renderToStaticMarkup(createElement(ProviderCard, { slot: primary("codex"), state: view, action: async () => {}, detail: true }))).toContain('class="sparkline"');
 });
 it("keeps service status above the usage overview and selected provider", () => {
-  const view = state(); view.snapshot.statuses.codex = value({ provider: "codex", severity: "operational", description: "All systems operational", checkedAt: now });
+  const view = state(); view.snapshot.statuses.codex = value({ provider: "codex", severity: "degraded", description: "Elevated errors", checkedAt: now });
   const markup = renderApp(view);
+  expect(markup.indexOf('aria-label="Service status"')).toBeGreaterThan(-1);
   expect(markup.indexOf('aria-label="Service status"')).toBeLessThan(markup.indexOf("AI activity on this Mac"));
   expect(markup.indexOf('aria-label="Service status"')).toBeLessThan(markup.indexOf('class="usage-panel"'));
 });
@@ -1328,15 +1321,18 @@ it("warns on fast burn before 80%, marks even pace, and counts down only to a re
   expect(calm).toContain('style="color:var(--good)">10%'); expect(calm).not.toContain("Well paced"); expect(calm).toContain("Resets in 3d"); expect(calm).not.toContain("Runs out");
 });
 
-it("folds healthy service status into one line that keeps each status-page link", () => {
+it("hides service status while every provider is healthy and shows it for an incident", () => {
   const view = state(), action = vi.fn(async () => {});
   view.snapshot.statuses = { codex: value({ provider: "codex", severity: "operational", description: "All systems operational", checkedAt: now }), claude: value({ provider: "claude", severity: "operational", description: "All systems operational", checkedAt: now }) } as ViewState["snapshot"]["statuses"];
   const markup = renderApp(view);
-  expect(markup).toContain("All services operational");
-  for (const name of ["Codex", "Claude"]) expect(markup).toContain(`aria-label="${name} status: Operational. Open status page"`);
-  expect(markup).not.toContain('<p class="secondary status">');
+  expect(markup).not.toContain('aria-label="Service status"'); expect(markup).not.toContain("All services operational");
+  view.snapshot.statuses = { codex: { status: "idle" }, claude: value({ provider: "claude", severity: "operational", description: "All systems operational", checkedAt: now }) } as ViewState["snapshot"]["statuses"];
+  expect(renderApp(view)).not.toContain('aria-label="Service status"');
+  view.snapshot.statuses.codex = missing(new Unavailable("offline"), "codex");
+  expect(renderApp(view)).toContain('aria-label="Service status"');
+  view.snapshot.statuses.codex = value({ provider: "codex", severity: "operational", description: "All systems operational", checkedAt: now });
   view.snapshot.statuses.claude = value({ provider: "claude", severity: "degraded", description: "Elevated errors", checkedAt: now });
-  expect(renderApp(view)).not.toContain("All services operational"); expect(renderApp(view)).toContain("Elevated errors");
+  expect(renderApp(view)).toContain("Elevated errors"); expect(renderApp(view)).toContain('aria-label="Codex status: Operational. Open status page"');
 });
 
 it("dates reset credit expiry in the reset line's style", () => {
