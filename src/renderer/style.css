@@ -227,6 +227,7 @@
 .activity-heatmap { margin-top: 12px; }
 .heatmap-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .heatmap-heading h3 { margin: 0; color: var(--text); }
+.heatmap-caption { margin-top: 4px; line-height: 1.4; }
 .heatmap-heading select { font-size: 10px; padding: 2px 5px; }
 @supports (appearance: base-select) {
   .heatmap-heading select, .heatmap-heading select::picker(select) { appearance: base-select; }

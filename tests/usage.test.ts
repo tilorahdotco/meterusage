@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from "vite-plus/test";
 import { DatabaseSync } from "node:sqlite";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseGeneration, parseStep, conversationUsage, readConversations, nativeAntigravityUsage } from "../src/main/providers/antigravity";
@@ -44,6 +44,10 @@ describe("native Antigravity activity", () => {
     await expect(nativeAntigravityUsage(root, now)).resolves.toMatchObject({ messageCount: 1 });
     const controller = new AbortController(); controller.abort();
     await expect(nativeAntigravityUsage(root, now, controller.signal)).rejects.toThrow();
+  });
+  it("reports an unreadable store as a failed read, not as missing logs", async () => {
+    const root = temp(); mkdirSync(join(root, "history.jsonl"));
+    await expect(nativeAntigravityUsage(root, now)).rejects.toMatchObject({ code: "failed" });
   });
 });
 describe("supplemental usage", () => {

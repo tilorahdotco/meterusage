@@ -869,7 +869,7 @@ it.each([false, true])("uses one heatmap Tab stop and navigates full-history %s 
   let active = 0;
   vi.mocked(useRef).mockReturnValueOnce({ current: null }); vi.mocked(useEffect).mockImplementationOnce(() => {});
   vi.mocked(useState).mockReturnValueOnce([undefined, () => {}]).mockReturnValueOnce([undefined, () => {}]);
-  const grid = ActivityHeatmap({ title: "Activity", scope: "Synthetic", label: "Test calendar", fullHistory, children: "cells" }).props.children[1].props.children[0].props.children[1];
+  const grid = ActivityHeatmap({ title: "Activity", scope: "Synthetic", label: "Test calendar", fullHistory, children: "cells" }).props.children[2].props.children[0].props.children[1];
   const cells = Array.from({ length: count }, (_, index) => ({
     tagName: "SPAN", dataset: {}, tabIndex: index === 0 ? 0 : -1,
     classList: { contains: (name: string) => name === "heatmap-cell" && index <= last },
@@ -920,7 +920,7 @@ it("shows exact heatmap hover and focus readings in a natural-height row", () =>
   const hover = vi.fn(), focus = vi.fn();
   vi.mocked(useRef).mockReturnValueOnce({ current: null }); vi.mocked(useEffect).mockImplementationOnce(() => {});
   vi.mocked(useState).mockReturnValueOnce([undefined, hover]).mockReturnValueOnce([undefined, focus]);
-  const content = ActivityHeatmap({ title: "Activity", scope: "Synthetic", label: "Calendar", children: "cells" }).props.children[1];
+  const content = ActivityHeatmap({ title: "Activity", scope: "Synthetic", label: "Calendar", children: "cells" }).props.children[2];
   const grid = content.props.children[0].props.children[1];
   const cell = { dataset: { readout: "Oct 15, 2026 · 123,456,789 tokens · 12,345 sessions" }, classList: { contains: () => true }, tabIndex: 0 };
   grid.props.onPointerOver({ target: { closest: () => cell } });
@@ -1418,4 +1418,21 @@ it("shows a reset credit's expiry only in its last two weeks", () => {
   q.resetCredits = [{ id: "c", title: "Full reset", status: "available", expiresAt: now + 30 * 86400000 }]; view.snapshot.quotas.codex = value(q);
   expect(renderApp(view)).not.toContain("Expires");
   q.resetCredits[0].expiresAt = now + 5 * 86400000; expect(renderApp(view)).toContain("Expires");
+});
+
+it("keeps the chart caption and exact reset time visible in shared images only", () => {
+  const props = { title: "Activity", scope: "This Mac", period: "12 weeks", label: "Calendar", children: createElement(HeatmapCell, { amount: 1, peak: 1, readout: "x", label: "Day" }) };
+  expect(renderToStaticMarkup(createElement(ActivityHeatmap, props))).not.toContain("heatmap-caption");
+  expect(renderToStaticMarkup(createElement(ActivityHeatmap, { ...props, exported: true }))).toContain('<p class="heatmap-caption secondary">This Mac · 12 weeks</p>');
+  const win = window("Weekly", 10, now + 3 * 86400000, 10080);
+  expect(renderToStaticMarkup(createElement(Meter, { w: win, now, pacing: true }))).toContain("Resets in 3d");
+  const shared = renderToStaticMarkup(createElement(Meter, { w: win, now, pacing: true, exported: true }));
+  expect(shared).not.toContain("Resets in"); expect(shared.replace(/<[^>]+>/g, "")).toContain(resetText(now + 3 * 86400000, now));
+});
+
+it("keeps OpenRouter's remote not-found note visible", () => {
+  const view = state(); view.snapshot.slots = [primary("openRouter")]; view.snapshot.activities = {};
+  view.snapshot.quotas = { openRouter: value(quota("openRouter", [window("Daily", 10)], now)) };
+  view.snapshot.usages = { openRouter: missing(new Unavailable("dataNotFound", "OpenRouter Management Key"), "openRouter") };
+  expect(renderApp(view)).toContain("OpenRouter Management Key not found");
 });

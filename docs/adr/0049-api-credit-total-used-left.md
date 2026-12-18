@@ -35,11 +35,13 @@ Admin key; the Console shows it only to a signed-in user.
    passes that date before the next fetch, **Left** shows **Expired** and the
    card asks for a fetch.
 5. Keep the card short: the three figures, one note line (source, expiry or
-   the problem) and one line with the UTC period and fetch time, such as
-   `Nov 1–13 · fetched 07:12 UTC` (`Stale ·` first when old). The full capture
-   time is in the line's tooltip. A card without a balance says to add the
-   credit in Settings. Settings groups **Admin key** and **Credit**, each with
-   one help line; the Priority Tier exclusion stays as one Settings line.
+   the problem) and one fetch line, `Fetched 07:12 UTC`, or
+   `Stale · fetched Nov 30` when old. The UTC period, full capture time and,
+   for Anthropic, the Priority Tier exclusion are in that line's tooltip
+   (amended 2026-12-18). A card without a balance says to add the credit in
+   Settings. Settings groups **Admin key** and **Credit**. The key help shows
+   only until the first snapshot, and the credit help only until a credit is
+   saved.
 
 Snapshots stay schema 1. The balance stays optional and never fails the spend
 fetch. The environment helper reads no preferences, so it stores no estimate.
