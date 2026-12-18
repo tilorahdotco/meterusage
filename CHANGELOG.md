@@ -6,6 +6,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## 2026-12-18
 
+- Set the app version to 0.3.1 (build 102) for the next stable release, which carries the card and Settings text cuts from #153 and #154.
 - Cards drop three more parts. The service status row stays hidden while every provider is healthy and appears only for an incident. Activity charts lose the Day/Week/Total toggle and show days. The "Recorded activity" figures and "More activity" are gone, and so is the Activity statistics setting.
 - Usage cards and Settings show less text. Meter notes show a reset countdown ("Resets in 4h 26m") with the exact time on hover, and drop routine pace labels; "Runs out in ~2d 9h" still warns when you will run out before the reset. Activity charts drop the scope line ("Claude account · all devices · 12 weeks", now a tooltip) and the "64 days shown" filler. Reset credits drop "Available". A card no longer says "Antigravity usage not found" when there are simply no local logs.
 - Cards go further. Figures read "82%" without "used". An unused window drops its note, and a model group with every window at 0% folds to one line ("Claude and GPT models · Unused"). A single reset credit drops its count heading, and its expiry shows only in the last two weeks. The quiet block reads "19d quiet". The local activity line keeps only today's counts. Settings drops its page and Providers/Connections descriptions.
