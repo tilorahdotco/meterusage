@@ -227,6 +227,7 @@
 .activity-heatmap { margin-top: 12px; }
 .heatmap-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .heatmap-heading h3 { margin: 0; color: var(--text); }
+.heatmap-caption { margin-top: 4px; line-height: 1.4; }
 .heatmap-heading select { font-size: 10px; padding: 2px 5px; }
 @supports (appearance: base-select) {
   .heatmap-heading select, .heatmap-heading select::picker(select) { appearance: base-select; }
@@ -237,7 +238,6 @@
   .heatmap-heading option:checked::checkmark { visibility: visible; }
   .heatmap-heading option:is(:checked, :hover, :focus) { background: Highlight; color: HighlightText; }
 }
-.heatmap-caption { margin-top: 4px; line-height: 1.4; }
 .heatmap-empty { padding-top: 8px; }
 .heatmap { font-size: 11px; line-height: 1.4; }
 .heatmap-cell { min-width: 0; }
@@ -297,7 +297,6 @@
 .app .quota-window .meter.meter-bar { position: relative; overflow: visible; }
 .app .quota-window .meter-bar .meter-pace { top: -2px; bottom: -2px; opacity: .75; }
 .ui-classic:is(.surface-flyout, .surface-share) .quota-window .meter-figure { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.15; }
-.meter-figure small { font-size: 10px; font-weight: 500; color: var(--text-muted); }
 .api-balance-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 8px 0 4px; }
 .api-balance-metrics dd.stale { margin: 0; font-size: 13px; }
 .api-balance-metrics dd { overflow-wrap: normal; }

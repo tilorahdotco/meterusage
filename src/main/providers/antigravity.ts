@@ -67,7 +67,10 @@ export async function readConversations(directory: string, now: number, signal?:
 /** Reads only the native CLI's local activity stores. */
 export async function nativeAntigravityUsage(root: string, now: number, signal?: AbortSignal): Promise<Usage> {
   signal?.throwIfAborted();
-  try { return await readConversations(join(root, "conversations"), now, signal); } catch { signal?.throwIfAborted(); /* Older native history comes next. */ }
+  // Only absent or empty stores mean "not found"; any other error is a failed read the card must show.
+  const absent = (e: unknown) => (e as NodeJS.ErrnoException)?.code === "ENOENT" || e instanceof Unavailable && (e.code === "noData" || e.code === "dataNotFound");
+  let failed = false;
+  try { return await readConversations(join(root, "conversations"), now, signal); } catch (e) { signal?.throwIfAborted(); failed = !absent(e); /* Older native history comes next. */ }
   try { return antigravityHistory(await readFile(join(root, "history.jsonl"), { encoding: "utf8", signal }), now); }
-  catch { signal?.throwIfAborted(); throw new Unavailable("dataNotFound", "Antigravity usage"); }
+  catch (e) { signal?.throwIfAborted(); throw failed || !absent(e) ? new Unavailable("failed", "Antigravity") : new Unavailable("dataNotFound", "Antigravity usage"); }
 }

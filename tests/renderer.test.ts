@@ -30,7 +30,7 @@ it("shows the running bundle version in Settings without a stale fallback", () =
   view.appVersion = "0.3.0-beta.1";
   expect(renderApp(view, "settings")).toContain("MeterUsage 0.3.0-beta.1");
   delete view.appVersion;
-  expect(renderApp(view, "settings")).toContain("MeterUsage · Cost figures");
+  expect(renderApp(view, "settings")).toContain('settings-footer">MeterUsage</p>');
   expect(renderApp(view, "settings")).not.toContain("MeterUsage 0.2.41");
 });
 it("passes the saved size to notch details without scaling the strip or share surface", () => {
@@ -134,7 +134,7 @@ it("keeps onboarding in Settings and removes it from usage after completion", ()
   view.connections = [{ provider: "codex", source: "account", localAvailable: true, status: "disconnected" }, { provider: "claude", source: "account", localAvailable: true, status: "disconnected" }, { provider: "grok", source: "cli", localAvailable: true, status: "unsupported" }];
   view.snapshot.appearance.onboarding = false;
   const setup = renderApp(view, "settings");
-  expect(setup).toContain("Your usage, at a glance"); expect(setup).toContain("Choose a method for each provider");
+  expect(setup).toContain("Your usage, at a glance"); expect(setup).not.toContain("Choose a method for each provider");
   expect(setup).toContain("Choose how to connect"); expect(setup).toContain(">Done</button>");
   expect(setup).toContain("Sign in to Codex"); expect(setup).toContain("Connect Claude Desktop");
   for (const surface of ["flyout", "notch", "tray", "share"]) {
@@ -297,11 +297,11 @@ it("shows unavailable reset status without a redemption action", () => {
   view.snapshot.quotas.codex = value(q);
   for (const status of ["consumed", "revoked", undefined]) {
     q.resetCredits = [{ id: "c", title: "Reset", status }];
-    const markup = renderApp(view); expect(markup).not.toContain("Use reset"); expect(markup).toContain(status ? status[0].toUpperCase() + status.slice(1) : "Status not reported");
+    const markup = renderApp(view); expect(markup).not.toContain("Use reset"); if (status) expect(markup).toContain(status[0].toUpperCase() + status.slice(1)); else expect(markup).not.toContain("not reported");
   }
   q.canConsumeReset = true;
-  q.resetCredits = [{ id: "c", title: "Reset", status: "AVAILABLE", expiresAt: now + 1000 }]; expect(renderApp(view)).toContain("Use reset");
-  q.resetCredits[0].expiresAt = now; expect(renderApp(view)).not.toContain("Use reset"); expect(renderApp(view)).toContain("expired");
+  q.resetCredits = [{ id: "c", title: "Reset", status: "AVAILABLE", expiresAt: now + 1000 }]; expect(renderApp(view)).toContain("Use reset"); expect(renderApp(view)).not.toContain("AVAILABLE");
+  q.resetCredits[0].expiresAt = now; expect(renderApp(view)).not.toContain("Use reset"); expect(renderApp(view)).toContain("Expired");
 });
 
 it("limits the reset visibility setting to live notch details, keeping flyout redemption", () => {
@@ -320,7 +320,7 @@ it("hides reset actions for allowance-only sources while retaining earned credit
   for (const capability of [undefined, false, true]) {
     q.canConsumeReset = capability;
     for (const surface of ["flyout", "notch", "share"]) {
-      const markup = renderApp(view, surface); expect(markup).toContain("1 earned reset credit");
+      const markup = renderApp(view, surface); expect(markup).toContain("<span>Reset</span>"); expect(markup).not.toContain("1 earned reset credit");
       expect(markup.includes("Use reset")).toBe(capability === true && surface !== "share");
     }
   }
@@ -331,7 +331,7 @@ it("offers Use reset for a live Claude free reset and hides stale or gated reset
   q.resetCredits = [{ id: "grant_a", title: "Free reset", status: "available", expiresAt: now + 86400000 }];
   view.snapshot.quotas.claude = value(q); view.snapshot.slots = [primary("claude")]; view.snapshot.notchSlots = [primary("claude")]; view.snapshot.demo = false; view.snapshot.appearance.resetButton = true;
   for (const surface of ["flyout", "notch"]) {
-    const markup = renderApp(view, surface); expect(markup).toContain("1 free reset"); expect(markup).toContain("Use reset"); expect(markup).not.toContain("Open in Claude");
+    const markup = renderApp(view, surface); expect(markup).toContain("<span>Free reset</span>"); expect(markup).not.toContain("1 free reset"); expect(markup).toContain("Use reset"); expect(markup).not.toContain("Open in Claude");
   }
   q.resetCredits[0].status = "Not usable yet"; expect(renderApp(view)).toContain("Not usable yet"); expect(renderApp(view)).not.toContain("Use reset");
   q.resetCredits[0].status = "available"; q.canConsumeReset = false; expect(renderApp(view)).not.toContain("Use reset");
@@ -393,9 +393,8 @@ it("shows count-only current-day usage and capture age without invented token to
   const view = state(); view.snapshot.slots = [primary("grok")]; view.snapshot.quotas = {}; view.snapshot.activities = {};
   const usage = { provider: "grok" as const, sessionCount: 10, messageCount: 50, todaySessionCount: 1, todayMessageCount: 2, capturedAt: now - 3600000 };
   view.snapshot.usages.grok = value(usage);
-  const markup = renderApp(view); expect(markup).toContain("Today: 1 session · 2 messages · updated 1h ago"); expect(markup).not.toContain("Measured tokens");
-  view.snapshot.usages.grok = value({ ...usage, todaySessionCount: 0, todayMessageCount: 0 }); expect(renderApp(view)).toContain("Updated 1h ago · token totals unavailable");
-  view.snapshot.usages.grok = value({ ...usage, todaySessionCount: 0, todayMessageCount: 0, tokens: tokens() }); expect(renderApp(view)).toContain("measured token totals");
+  const markup = renderApp(view); expect(markup).toContain("Today: 1 session · 2 messages"); expect(markup).toContain('title="Updated 1h ago"'); expect(markup).not.toContain("Measured tokens");
+  view.snapshot.usages.grok = value({ ...usage, todaySessionCount: 0, todayMessageCount: 0 }); expect(renderApp(view)).not.toContain("Today:"); expect(renderApp(view)).not.toContain("token totals");
 });
 
 it("keeps textual tray outage, reset countdown, dated age and last refresh", () => {
@@ -657,7 +656,7 @@ it("keeps static exports free of actions and selectors while retaining credit an
     expect(live).toContain(action); expect(exported).not.toContain(action);
   }
   expect(exported).not.toMatch(/<(button|select)\b/);
-  for (const data of ["1 earned reset credit", "Full reset", "Available", "Expires", "12 weeks · 14 quiet weeks hidden", "1,234,567 tokens, 2 sessions", "80%<small> used</small>"]) {
+  for (const data of ["Full reset", "Expires", "12 weeks · 14 quiet weeks hidden", "1,234,567 tokens, 2 sessions", '80%<span class="sr-only"> used</span>']) {
     expect(live).toContain(data); expect(exported).toContain(data);
   }
 });
@@ -695,7 +694,7 @@ it("preserves action alerts and dated archive reasons across the shared cards", 
   for (const surface of ["flyout", "notch", "share"]) {
     const card = renderApp(view, surface);
     expect(card).toContain(`<p class="stale quota-stale">Last known · ${new Date(now - 60000).toLocaleString()}<br/>Synthetic offline reason</p>`);
-    expect(card).toContain("80%<small> used</small>"); expect(card).not.toContain("Use reset");
+    expect(card).toContain('80%<span class="sr-only"> used</span>'); expect(card).not.toContain("Use reset");
   }
 });
 
@@ -842,7 +841,7 @@ it("keeps every Settings category mounted and selects categories without dispatc
 it("keeps provider setup mounted behind Configure and method selection inert", () => {
   const view = state(), action = vi.fn(async () => {}), method = vi.fn(), expanded = vi.fn();
   view.connections = [{ provider: "codex", source: "account", localAvailable: true, status: "connected" }];
-  const row = Connections({ state: view, action }).props.children[3].props.children[0];
+  const row = Connections({ state: view, action }).props.children[2].props.children[0];
   vi.mocked(useState).mockReturnValueOnce(["account", method]).mockReturnValueOnce([false, expanded]);
   const rendered = row.type(row.props), summary = rendered.props.children[0], detail = rendered.props.children[1];
   expect(detail.props.hidden).toBe(true); expect(detail.props.id).toBe("connection-codex");
@@ -954,7 +953,7 @@ it("shows one selected usage card while retaining ordered provider and account t
   view.snapshot.slots = [primary("codex"), primary("claude"), { ...primary("claude"), slotID: "work", label: "Work" }];
   view.snapshot.quotas.claude = value(quota("claude", [window("Session", 21)], now));
   view.snapshot.quotas["claude#work"] = value(quota("claude", [window("Session", 43)], now));
-  const figure = (used: number) => `${used}%<small> used</small>`;
+  const figure = (used: number) => `${used}%<span class="sr-only"> used</span>`;
   for (const [selected, expected] of [["", figure(80)], ["claude", figure(21)], ["claude#work", figure(43)], ["removed", figure(80)]]) {
     vi.mocked(useState).mockReturnValueOnce([selected, () => {}]);
     const markup = renderToStaticMarkup(createElement(UsagePanel, { state: view, action: async () => {} }));
@@ -1016,7 +1015,7 @@ it("keeps Antigravity Desktop explicit and dispatches only the selected connecti
   const view = state(), action = vi.fn(async () => {}), method = vi.fn();
   view.snapshot.demo = false;
   view.connections = [{ provider: "antigravity", source: "cli", localAvailable: true, status: "disconnected" }];
-  const row = Connections({ state: view, action }).props.children[3].props.children[0];
+  const row = Connections({ state: view, action }).props.children[2].props.children[0];
   vi.mocked(useState).mockReturnValueOnce(["account", method]).mockReturnValueOnce([true, () => {}]);
   const rendered = row.type(row.props), detail = rendered.props.children[1];
   detail.props.children[0].props.children[1].props.onChange({ target: { value: "account" } });
@@ -1092,7 +1091,7 @@ it("offers manual Claude usage only on a failed Desktop method and sends only in
   view.snapshot.demo = false;
   for (const provider of ["claude", "codex", "grok", "antigravity"] as const) for (const status of ["failed", "disconnected", "connecting", "connected", "unsupported"] as const) for (const method of ["account", "cli"] as const) {
     view.connections = [{ provider, source: "cli", localAvailable: true, status }];
-    const row = Connections({ state: view, action }).props.children[3].props.children[0];
+    const row = Connections({ state: view, action }).props.children[2].props.children[0];
     vi.mocked(useState).mockReturnValueOnce([method, () => {}]).mockReturnValueOnce([true, () => {}]);
     const detail = row.type(row.props).props.children[1];
     const buttons = detail.props.children[4].props.children.filter((node: any) => node?.type === "button");
@@ -1323,10 +1322,10 @@ it("names the reset day as today, tomorrow, or the weekday", () => {
 it("warns on fast burn before 80%, marks even pace, and counts down only to a reset that comes first", () => {
   const render = (win: ReturnType<typeof window>) => renderToStaticMarkup(createElement(Meter, { w: win, now, pacing: true }));
   const fast = render(window("5-hour", 50, now + 4 * 3600000, 300));
-  expect(fast).toContain('style="color:var(--warn)">50%'); expect(fast).toContain("Burning fast"); expect(fast).toContain('<b class="meter-pace" style="left:20%">');
+  expect(fast).toContain('style="color:var(--warn)">50%'); expect(fast).not.toContain("Burning fast"); expect(fast).toContain('<b class="meter-pace" style="left:20%">');
   expect(fast).toContain("Runs out in ~1h"); expect(fast).not.toContain("(in ");
   const calm = render(window("Weekly", 10, now + 3 * 86400000, 10080));
-  expect(calm).toContain('style="color:var(--good)">10%'); expect(calm).toContain("Well paced"); expect(calm).toContain("(in 3d)"); expect(calm).not.toContain("Runs out");
+  expect(calm).toContain('style="color:var(--good)">10%'); expect(calm).not.toContain("Well paced"); expect(calm).toContain("Resets in 3d"); expect(calm).not.toContain("Runs out");
 });
 
 it("folds healthy service status into one line that keeps each status-page link", () => {
@@ -1344,7 +1343,7 @@ it("dates reset credit expiry in the reset line's style", () => {
   const view = state(), q = quota("codex", [], now), expires = now + 3 * 86400000; q.resetCreditCount = 1;
   q.resetCredits = [{ id: "c", title: "Full reset", status: "available", expiresAt: expires }]; view.snapshot.quotas.codex = value(q);
   const markup = renderApp(view);
-  expect(markup.replace(/<span class="nowrap">([^<]*)<\/span>/g, "$1")).toContain(`Available · Expires ${new Date(expires).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}`);
+  expect(markup.replace(/<span class="nowrap">([^<]*)<\/span>/g, "$1")).toContain(`<p class="secondary">Expires ${new Date(expires).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}`);
   // Locale-independent: the date text sits after "Expires", and in English its "Nov 30" part is wrapped whole.
   if (/[A-Z][a-z]{2} \d{1,2}/.test(new Date(expires).toLocaleDateString([], { month: "short", day: "numeric" }))) expect(markup).toMatch(/Expires [^<]*<span class="nowrap">[A-Z][a-z]{2} \d{1,2}<\/span>/);
 });
@@ -1374,8 +1373,7 @@ it("wraps narrow meter notes and labels between phrases, never inside a date or 
   const render = (win: ReturnType<typeof window>) => renderToStaticMarkup(createElement(Meter, { w: win, now, pacing: true }));
   const calm = render(window("Weekly · All models", 10, now + 3 * 86400000, 10080));
   expect(calm).toContain('<span class="nowrap">Weekly</span> · <span class="nowrap">All models</span>');
-  expect(calm).toMatch(/<span class="reset-line"[^>]*><span class="nowrap">resets [A-Za-z]+,<\/span>/);
-  expect(calm).toContain('<span class="nowrap">(in 3d)</span>');
+  expect(calm).toMatch(/<span class="reset-line" title="Resets [^"]+"><span class="nowrap">Resets in 3d<\/span>/);
   const css = readFileSync("src/renderer/style.css", "utf8"), styles = readFileSync("src/renderer/interface-styles.css", "utf8");
   expect(css).toContain(".quota-window .runs-out { color: var(--warn); font-weight: 600; white-space: nowrap; }");
   expect(css).toContain(".quota-window .meter-note > span:not(.reset-line) { display: inline-block;");
@@ -1384,9 +1382,57 @@ it("wraps narrow meter notes and labels between phrases, never inside a date or 
   expect(styles).not.toMatch(/^\.meter-ascii \{/m);
 });
 
-it("keeps the quiet-day count out of the strip readout and pluralises its day count", () => {
+it("keeps the quiet-day count and an idle day count out of the strip readout", () => {
   const strip = (amounts: number[]) => renderToStaticMarkup(createElement(ActivityHeatmap, { title: "Activity", scope: "Synthetic", label: "Test strip", chart: "trace", children: amounts.map((amount, i) => createElement(HeatmapCell, { key: i, amount, peak: 5, readout: `${amount}`, label: `Day ${i}` })) }));
   const quiet = strip([...Array(21).fill(0), 4]);
-  expect(quiet).toContain("3 quiet weeks collapsed"); expect(quiet).toContain('<span class="secondary">1 day shown</span>');
-  expect(strip([1, 2])).toContain('<span class="secondary">2 days shown</span>');
+  expect(quiet).toContain("3 quiet weeks collapsed"); expect(quiet).toContain('<div class="heatmap-readout" aria-hidden="true"><span class="secondary">\u00a0</span></div>');
+  expect(strip([1, 2])).not.toContain("days shown");
+});
+
+it("omits a missing local-log note but keeps real local read failures", () => {
+  const view = state(); view.snapshot.slots = [primary("codex")]; view.snapshot.usages = {};
+  view.snapshot.activities = { codex: missing(new Unavailable("dataNotFound", "Codex usage"), "codex") };
+  expect(renderApp(view)).not.toContain("Codex usage not found");
+  view.snapshot.activities = { codex: missing(new Unavailable("failed", "Codex"), "codex") };
+  expect(renderApp(view)).toContain("Couldn&#x27;t read Codex usage");
+});
+
+it("keeps the collecting-after-reset note while routine pace labels stay hidden", () => {
+  const w = { ...window("5-hour", 0, now + 4 * 3600000, 300), pacingBaseline: { usedPercent: 0, observedAt: now } };
+  expect(renderToStaticMarkup(createElement(Meter, { w, now, pacing: true }))).toContain("Collecting usage after reset");
+});
+
+it("drops the note for an unused window and folds an unused group to one line", () => {
+  const meter = (used: number) => renderToStaticMarkup(createElement(Meter, { w: window("5-hour", used, now + 3600000, 300), now, pacing: true }));
+  expect(meter(0)).not.toContain("meter-note"); expect(meter(5)).toContain("Resets in 1h");
+  const view = state(), q = quota("antigravity", [], now);
+  q.groups = [{ id: "a", title: "Gemini models", windows: [window("Weekly limit", 40, now + 3600000, 10080)] }, { id: "b", title: "Claude and GPT models", windows: [window("Weekly limit", 0, now + 3600000, 10080), window("5-hour limit", 0, now + 3600000, 300)] }];
+  view.snapshot.slots = [primary("antigravity")]; view.snapshot.quotas = { antigravity: value(q) };
+  const markup = renderApp(view);
+  expect(markup).toContain('<section class="group-idle row"><h3>Claude and GPT models</h3><span class="secondary">Unused</span></section>');
+  expect(markup.match(/role="progressbar"/g)).toHaveLength(1);
+});
+
+it("shows a reset credit's expiry only in its last two weeks", () => {
+  const view = state(), q = quota("codex", [], now); q.resetCreditCount = 1;
+  q.resetCredits = [{ id: "c", title: "Full reset", status: "available", expiresAt: now + 30 * 86400000 }]; view.snapshot.quotas.codex = value(q);
+  expect(renderApp(view)).not.toContain("Expires");
+  q.resetCredits[0].expiresAt = now + 5 * 86400000; expect(renderApp(view)).toContain("Expires");
+});
+
+it("keeps the chart caption and exact reset time visible in shared images only", () => {
+  const props = { title: "Activity", scope: "This Mac", period: "12 weeks", label: "Calendar", children: createElement(HeatmapCell, { amount: 1, peak: 1, readout: "x", label: "Day" }) };
+  expect(renderToStaticMarkup(createElement(ActivityHeatmap, props))).not.toContain("heatmap-caption");
+  expect(renderToStaticMarkup(createElement(ActivityHeatmap, { ...props, exported: true }))).toContain('<p class="heatmap-caption secondary">This Mac · 12 weeks</p>');
+  const win = window("Weekly", 10, now + 3 * 86400000, 10080);
+  expect(renderToStaticMarkup(createElement(Meter, { w: win, now, pacing: true }))).toContain("Resets in 3d");
+  const shared = renderToStaticMarkup(createElement(Meter, { w: win, now, pacing: true, exported: true }));
+  expect(shared).not.toContain("Resets in"); expect(shared.replace(/<[^>]+>/g, "")).toContain(resetText(now + 3 * 86400000, now));
+});
+
+it("keeps OpenRouter's remote not-found note visible", () => {
+  const view = state(); view.snapshot.slots = [primary("openRouter")]; view.snapshot.activities = {};
+  view.snapshot.quotas = { openRouter: value(quota("openRouter", [window("Daily", 10)], now)) };
+  view.snapshot.usages = { openRouter: missing(new Unavailable("dataNotFound", "OpenRouter Management Key"), "openRouter") };
+  expect(renderApp(view)).toContain("OpenRouter Management Key not found");
 });
