@@ -20,8 +20,8 @@ for recovery.
 
 No Node, pnpm, Swift or Xcode installation is needed to use this prebuilt release.
 Do not run Electron and a historical Swift app together against a normal profile.
-Stable `0.3.0` and Electron `0.3.0-beta.12` through `beta.29` upgrade
-automatically to `0.3.1` through the in-app updater; earlier betas (`beta.1` through `beta.11`) and
+Stable `0.3.0` and Electron `0.3.0-beta.12` through `beta.29` are offered
+`0.3.1` by the in-app updater; earlier betas (`beta.1` through `beta.11`) and
 legacy Swift `0.2.41` require a one-time manual install. Stable releases check
 GitHub `/releases/latest` hourly while **Check for updates** is on, shows an
 update notice in Usage and Settings > General, and supports opt-in
