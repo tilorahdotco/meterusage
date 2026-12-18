@@ -94,7 +94,8 @@ const phrases = (text: string): ReactNode => { const parts = text.split(" · ");
 /** A reset credit's note: unusual status and expiry only. "Available" is implied by the heading, so it stays hidden. */
 function creditNote(c: ResetCredit, now: number) {
   const expired = c.expiresAt !== undefined && c.expiresAt <= now;
-  const status = c.status && c.status !== "available" && !(expired && c.status === "expired") ? c.status[0].toUpperCase() + c.status.slice(1) : undefined;
+  const kind = c.status?.toLowerCase();
+  const status = c.status && kind !== "available" && !(expired && kind === "expired") ? c.status[0].toUpperCase() + c.status.slice(1) : undefined;
   const expiry = c.expiresAt !== undefined && <>{expired ? "Expired" : "Expires"} {keepTogether(shortDate(c.expiresAt, now))}</>;
   return (status || expiry) && <p className="secondary">{status}{status && expiry && " · "}{expiry}</p>;
 }
@@ -123,7 +124,8 @@ export function Meter({ w, now, activityAt, pacing, quotaBurn = false }: { w: Qu
   const figure = style.meter === "flap" ? <Flap text={`${rounded}%`} label={`${rounded}% used`} /> : style.meter === "hp" ? <strong style={{ color: hpColour(100 - rounded) }}><span aria-hidden="true">{Math.max(0, 100 - rounded)} HP</span><span className="sr-only">{rounded}% used</span></strong> : <strong className="meter-figure" style={{ color: colour }}>{rounded}%<small> used</small></strong>;
   const parts: ReactNode[] = [];
   // "Runs out" already says burning fast, and the figure already says exhausted, so routine pace labels stay hidden.
-  const notable = quotaBurn || text === "collecting usage after reset" || (text === "burning fast" && runsOut === undefined);
+  const label = text?.toLowerCase();
+  const notable = quotaBurn || label === "collecting usage after reset" || (label === "burning fast" && runsOut === undefined);
   if (pacing && text && notable) parts.push(<span key="pace" title={quotaBurn ? "Percentage points of quota used per hour, measured while MeterUsage is running. Not tokens or cost." : undefined}>{text[0].toUpperCase() + text.slice(1)}</span>);
   if (runsOut !== undefined) parts.push(<span key="out" className="runs-out">Runs out in ~{formatETA((runsOut - now) / 1000, true)}</span>);
   parts.push(<span key="reset" className="reset-line" title={w.resetsAt === undefined ? reset : resetText(w.resetsAt, now)}>{keepTogether(parts.length ? reset.replace(/^Resets/, "resets") : reset)}</span>);

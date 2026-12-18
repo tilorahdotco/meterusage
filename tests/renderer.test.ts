@@ -300,7 +300,7 @@ it("shows unavailable reset status without a redemption action", () => {
     const markup = renderApp(view); expect(markup).not.toContain("Use reset"); if (status) expect(markup).toContain(status[0].toUpperCase() + status.slice(1)); else expect(markup).not.toContain("not reported");
   }
   q.canConsumeReset = true;
-  q.resetCredits = [{ id: "c", title: "Reset", status: "AVAILABLE", expiresAt: now + 1000 }]; expect(renderApp(view)).toContain("Use reset");
+  q.resetCredits = [{ id: "c", title: "Reset", status: "AVAILABLE", expiresAt: now + 1000 }]; expect(renderApp(view)).toContain("Use reset"); expect(renderApp(view)).not.toContain("AVAILABLE");
   q.resetCredits[0].expiresAt = now; expect(renderApp(view)).not.toContain("Use reset"); expect(renderApp(view)).toContain("Expired");
 });
 
@@ -1396,4 +1396,9 @@ it("omits a missing local-log note but keeps real local read failures", () => {
   expect(renderApp(view)).not.toContain("Codex usage not found");
   view.snapshot.activities = { codex: missing(new Unavailable("failed", "Codex"), "codex") };
   expect(renderApp(view)).toContain("Couldn&#x27;t read Codex usage");
+});
+
+it("keeps the collecting-after-reset note while routine pace labels stay hidden", () => {
+  const w = { ...window("5-hour", 0, now + 4 * 3600000, 300), pacingBaseline: { usedPercent: 0, observedAt: now } };
+  expect(renderToStaticMarkup(createElement(Meter, { w, now, pacing: true }))).toContain("Collecting usage after reset");
 });
