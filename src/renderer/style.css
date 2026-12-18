@@ -296,7 +296,6 @@
 .app .quota-window .meter.meter-bar { position: relative; overflow: visible; }
 .app .quota-window .meter-bar .meter-pace { top: -2px; bottom: -2px; opacity: .75; }
 .ui-classic:is(.surface-flyout, .surface-share) .quota-window .meter-figure { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.15; }
-.meter-figure small { font-size: 10px; font-weight: 500; color: var(--text-muted); }
 .api-balance-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 8px 0 4px; }
 .api-balance-metrics dd.stale { margin: 0; font-size: 13px; }
 .api-balance-metrics dd { overflow-wrap: normal; }

@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/).
 ## 2026-12-18
 
 - Usage cards and Settings show less text. Meter notes show a reset countdown ("Resets in 4h 26m") with the exact time on hover, and drop routine pace labels; "Runs out in ~2d 9h" still warns when you will run out before the reset. Activity charts drop the scope line ("Claude account · all devices · 12 weeks", now a tooltip) and the "64 days shown" filler. Reset credits drop "Available". A card no longer says "Antigravity usage not found" when there are simply no local logs.
+- Cards go further. Figures read "82%" without "used". An unused window drops its note, and a model group with every window at 0% folds to one line ("Claude and GPT models · Unused"). A single reset credit drops its count heading, and its expiry shows only in the last two weeks. The quiet block reads "19d quiet". The local activity line keeps only today's counts. Settings drops its page and Providers/Connections descriptions.
 - API connections in Settings: a one-line description, key help only until the first fetch, credit help only until a credit is saved, and a short "Fetched 02:21 UTC" line with the period and Anthropic's Priority Tier note on hover. The footer shows only the version.
 
 ## 2026-12-17
