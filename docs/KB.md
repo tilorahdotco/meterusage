@@ -35,7 +35,7 @@ Release documentation refresh: 2026-12-18 for stable 0.3.1, build 102.
   recovery/reference material. Deletion is still pending. Required Swift
   helpers (`Scripts/electron/*.swift`) and shared `Resources/` assets stay.
 - `Scripts/make-app.sh` pins [Electron 0.3.1, build 102](BETA.md), its
-  `-mac-arm64.zip` filename and SHA-256 (`99364d60…bc54eba4`). It verifies the download and staged
+  `-mac-arm64.zip` filename and SHA-256 (`209c25b6…8b566206`). It verifies the download and staged
   signature before replacement, preserves the published signature, and never
   falls back to a compiler. Preparing output does not install the app.
 - [ADR 0051](adr/0051-electron-stable-release.md) graduates Electron on macOS

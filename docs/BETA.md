@@ -43,8 +43,13 @@ grep -F 'MeterUsage-0.3.1-mac-arm64.zip' SHA256SUMS | shasum -a 256 -c -
 Expected ZIP SHA-256:
 
 ```text
-99364d60261a2f28eb51141a5a66d8764176b205e1a53c60937a33f9bc54eba4
+209c25b64838558a0daad917d0d5495fd957ca2d5fa80f16bc3b0af18b566206
 ```
+
+The macOS ZIP was replaced on 2026-12-18 because the first upload
+(`99364d60…bc54eba4`) had `__MACOSX/` entries that the in-app updater rejects.
+Both ZIPs hold the same notarized app. If you downloaded the first one, it
+installs by hand, but use the current ZIP and `SHA256SUMS`.
 
 ## Provider coverage
 
