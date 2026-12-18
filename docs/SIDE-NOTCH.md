@@ -142,10 +142,10 @@ immediate, and reduced motion disables transitions. Card, window, ring and
 provider-switch states do not animate. Browser and native checks must verify
 these rendered states and scrolling after the added telemetry spacing.
 
-Live cards use the natural-height heatmap readout and show Daily, Weekly and
-Cumulative choices with their existing values. Quota, eligible reset actions and
-heatmaps remain visible. Recorded activity starts with two available metrics;
-More activity opens the remaining metrics. Usage by period and Active window
+Live cards use the natural-height heatmap readout and show the daily view only
+(the Daily, Weekly and Cumulative toggle was removed on 2026-12-18). Quota,
+eligible reset actions and heatmaps remain visible. Recorded activity figures
+and More activity were removed the same day. Usage by period and Active window
 breakdown open the existing period and burn details. These rows start closed.
 Tighter spacing and a shorter sparkline reduce card height without changing the
 saved font-size choice or the rail. Static exports retain all metrics and full

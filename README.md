@@ -107,7 +107,8 @@ see [known limits](docs/BETA.md#known-limits).
 
 Settings → Appearance → **Style** reskins the usage panel, side notch and
 Settings. Each option shows a live preview. Styles other than Classic collapse
-quiet weeks in activity charts, and service status stays in every style. See
+quiet weeks in activity charts. Service status shows in every style during an
+incident and stays hidden while every provider is healthy. See
 [ADR 0042](docs/adr/0042-interface-styles.md).
 
 <table>

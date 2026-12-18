@@ -38,7 +38,7 @@ Part of [project knowledge](../KB.md). Settings, onboarding, cards, heatmaps, si
   process. Source previews without bundle metadata omit the version instead
   of showing the legacy Swift version.
 
-- Candidate Usage keeps Service status first and visible, before provider usage.
+- Candidate Usage keeps Service status first, before provider usage. Since 2026-12-18 the row is hidden while every provider is healthy and appears only for an incident, a stale reading or a failure (ADR 0042 amendment).
   Provider/account tabs show one usage card at a time in saved provider order.
   Arrow keys and Home/End switch tabs; removing a selected slot falls back to
   the first available slot. Local summary metrics and measured burn remain in
@@ -50,8 +50,9 @@ Part of [project knowledge](../KB.md). Settings, onboarding, cards, heatmaps, si
   wrap; percentages and reset actions stay together. This is resilience
   polish, not a reproduced overflow fix.
 
-- Live menu and side-notch cards show the first two available recorded metrics,
-  with the remainder under More activity. Usage by period and active-window burn
+- Cards no longer show the Recorded activity figures or More activity
+  (2026-12-18), live or shared; the Activity statistics setting is gone. With
+  the heatmap on, the 30-day sparkline is hidden. Usage by period and active-window burn
   also use closed disclosures. Quota, eligible reset actions and heatmaps stay
   visible. Spacing and sparkline height are reduced without changing font-size
   choices or source values. Static exports retain all recorded metrics and full
@@ -67,8 +68,9 @@ Part of [project knowledge](../KB.md). Settings, onboarding, cards, heatmaps, si
   and keyboard focus remain immediate. Renderer fixture and build proof does
   not establish rendered layout, sticky alerts, motion or native export proof.
 
-- Electron heatmaps show compact counts and readable dates for daily,
-  weekly or cumulative scope on hover and keyboard focus. Tooltips and accessible
+- Electron heatmaps show compact counts and readable dates on hover and
+  keyboard focus. Cards show the daily view only; the Day/Week/Total toggle was
+  removed on 2026-12-18. Tooltips and accessible
   labels retain exact grouped counts. Each live heatmap has one Tab entry; arrow keys move between days and
   Home/End reach the first/last available cell. Tab leaves the heatmap. Shared
   images have no focusable cells. Account, local-token and session-only
