@@ -6,13 +6,13 @@
 
 MeterUsage monitors AI coding allowance and usage in a macOS menu bar and
 floating side notch, with unsigned desktop builds for Windows and Linux.
-MeterUsage **0.3.0 (build 101)** is the public stable release. Historical Swift
+MeterUsage **0.3.1 (build 102)** is the public stable release. Historical Swift
 source and releases remain archived under [`legacy/swift/`](legacy/swift/README.md)
 for recovery.
 
 ## Download
 
-[Download MeterUsage 0.3.0, build 101](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/MeterUsage-0.3.0-mac-arm64.zip)
+[Download MeterUsage 0.3.1, build 102](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.1/MeterUsage-0.3.1-mac-arm64.zip)
 for Apple silicon, macOS 13 or later. The macOS build is Developer ID signed,
 Apple notarized, and stapled. See [release notes, verification, and known limits](docs/BETA.md).
 
@@ -24,33 +24,36 @@ default) in Settings > General to install verified updates while MeterUsage is
 not in use. To check right away, right-click the menu bar icon and choose
 **Check for Updates…**.
 
-- **Upgrading from beta:** Electron `0.3.0-beta.12` through `beta.29` receive
-  `0.3.0` through the in-app updater automatically. Earlier betas (`beta.1`
-  through `beta.11`) need one manual install.
+- **Upgrading:** stable `0.3.0` and Electron `0.3.0-beta.12` through `beta.29`
+  on macOS and Windows are offered `0.3.1` by the in-app updater: an update
+  notice by default, or a background install when **Install updates
+  automatically** is on. Linux has no updater yet; download the new AppImage or
+  tarball manually. Earlier betas (`beta.1` through `beta.11`) need one manual
+  install.
 - **Upgrading from legacy Swift 0.2.41:** quit the legacy app and install
-  `MeterUsage-0.3.0-mac-arm64.zip` manually. See [ADR 0051](docs/adr/0051-electron-stable-release.md).
+  `MeterUsage-0.3.1-mac-arm64.zip` manually. See [ADR 0051](docs/adr/0051-electron-stable-release.md).
 
 ### Windows (unsigned build)
 
-[Download MeterUsage 0.3.0 for Windows](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/MeterUsage-0.3.0-win-x64.exe)
-(x64 per-user installer; a [portable zip and `SHA256SUMS`](https://github.com/tilorahdotco/meterusage/releases/tag/v0.3.0)
+[Download MeterUsage 0.3.1 for Windows](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.1/MeterUsage-0.3.1-win-x64.exe)
+(x64 per-user installer; a [portable zip and `SHA256SUMS`](https://github.com/tilorahdotco/meterusage/releases/tag/v0.3.1)
 are on the release page). This build is **unsigned**: SmartScreen shows "Windows
 protected your PC". Choose **More info → Run anyway** only after the file's
 SHA-256 matches `SHA256SUMS`. There is no Windows test PC. A GitHub Actions
 Windows runner tested this exact build; desktop account connections, real
 accounts, real upgrades and many native behaviors remain unverified on a real
-PC. See [Windows 0.3.0 notes](docs/BETA.md#windows-030) and
+PC. See [Windows 0.3.1 notes](docs/BETA.md#windows-031) and
 [ADR 0038](docs/adr/0038-windows-ci-test-machine.md).
 
 ### Linux (unsigned build)
 
-[Download the AppImage](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/MeterUsage-0.3.0-linux-x64.AppImage)
-or the [tar.gz](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/MeterUsage-0.3.0-linux-x64.tar.gz)
+[Download the AppImage](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.1/MeterUsage-0.3.1-linux-x64.AppImage)
+or the [tar.gz](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.1/MeterUsage-0.3.1-linux-x64.tar.gz)
 for x64 Linux, and check it against
-[`SHA256SUMS`](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/SHA256SUMS)
+[`SHA256SUMS`](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.1/SHA256SUMS)
 with `sha256sum -c --ignore-missing SHA256SUMS`. The Linux build is
 **unsigned** and has no in-app updates: download new versions from the release
-page. See [Linux 0.3.0 notes](docs/BETA.md#linux-030).
+page. See [Linux 0.3.1 notes](docs/BETA.md#linux-031).
 
 To build the same packages from a checkout with Node 24 and pnpm:
 
@@ -160,7 +163,7 @@ From a Git checkout or source archive on macOS, run:
 ./Scripts/make-app.sh
 ```
 
-This downloads the pinned MeterUsage 0.3.0 macOS ZIP, verifies its checksum and
+This downloads the pinned MeterUsage 0.3.1 macOS ZIP, verifies its checksum and
 signature, and prepares `dist/MeterUsage.app` with its published signature
 unchanged. Drag that app to Applications to install it. Failed download,
 copy or verification leaves existing generated output intact and never falls

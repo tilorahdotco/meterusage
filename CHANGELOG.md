@@ -6,6 +6,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## 2026-12-18
 
+- Publish **0.3.1, build 102** as the stable release (`--latest`) for macOS (Developer ID signed, notarized `cb6173cc`, stapled), Windows (unsigned, run `50372341952`) and Linux (unsigned, Xvfb + AppImage smoke passed) from `333534f`. Pin `Scripts/make-app.sh`, README and docs to `0.3.1`.
 - Set the app version to 0.3.1 (build 102) for the next stable release, which carries the card and Settings text cuts from #153 and #154.
 - Cards drop three more parts. The service status row stays hidden while every provider is healthy and appears only for an incident. Activity charts lose the Day/Week/Total toggle and show days. The "Recorded activity" figures and "More activity" are gone, and so is the Activity statistics setting.
 - Usage cards and Settings show less text. Meter notes show a reset countdown ("Resets in 4h 26m") with the exact time on hover, and drop routine pace labels; "Runs out in ~2d 9h" still warns when you will run out before the reset. Activity charts drop the scope line ("Claude account · all devices · 12 weeks", now a tooltip) and the "64 days shown" filler. Reset credits drop "Available". A card no longer says "Antigravity usage not found" when there are simply no local logs.

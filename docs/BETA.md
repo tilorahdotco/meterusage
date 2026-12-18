@@ -1,6 +1,6 @@
-# MeterUsage 0.3.0 release guide and known limits
+# MeterUsage 0.3.1 release guide and known limits
 
-MeterUsage **0.3.0, build 101** is the public stable release (`--latest`) and
+MeterUsage **0.3.1, build 102** is the public stable release (`--latest`) and
 default download ([ADR 0051](adr/0051-electron-stable-release.md)). This file
 keeps its `docs/BETA.md` path so existing links continue to work. The macOS ZIP
 supports Apple silicon and macOS 13 or later and is Developer ID signed,
@@ -10,8 +10,8 @@ for recovery.
 
 ## Install
 
-1. Download [the macOS ZIP](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/MeterUsage-0.3.0-mac-arm64.zip)
-   and [SHA256SUMS](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.0/SHA256SUMS).
+1. Download [the macOS ZIP](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.1/MeterUsage-0.3.1-mac-arm64.zip)
+   and [SHA256SUMS](https://github.com/tilorahdotco/meterusage/releases/download/v0.3.1/SHA256SUMS).
 2. Quit MeterUsage and keep a copy of your existing app and its saved data for
    rollback. Electron shares the app identity and data locations with legacy Swift.
 3. Unzip the download, move `MeterUsage.app` to Applications, and open it.
@@ -20,15 +20,16 @@ for recovery.
 
 No Node, pnpm, Swift or Xcode installation is needed to use this prebuilt release.
 Do not run Electron and a historical Swift app together against a normal profile.
-Electron `0.3.0-beta.12` through `beta.29` upgrade automatically to `0.3.0`
-through the in-app updater; earlier betas (`beta.1` through `beta.11`) and
-legacy Swift `0.2.41` require a one-time manual install. Stable `0.3.0` checks
+On macOS and Windows, stable `0.3.0` and Electron `0.3.0-beta.12` through
+`beta.29` are offered `0.3.1` by the in-app updater. Linux has no updater yet
+(ADR 0050), so Linux users install the new AppImage or tarball manually. Earlier betas (`beta.1` through `beta.11`) and
+legacy Swift `0.2.41` require a one-time manual install. Stable releases check
 GitHub `/releases/latest` hourly while **Check for updates** is on, shows an
 update notice in Usage and Settings > General, and supports opt-in
 **Install updates automatically** (off by default) while MeterUsage is not in
 use. Right-click the menu bar or notification-area icon and choose
 **Check for Updates…** to check immediately. `Scripts/make-app.sh` prepares the
-pinned `0.3.0` macOS release with checksum/signature verification, destination
+pinned `0.3.1` macOS release with checksum/signature verification, destination
 staging and no compiler fallback, preserving the published signature. Preparing
 output does not install it.
 
@@ -36,13 +37,13 @@ To check the ZIP in its download directory (`SHA256SUMS` also lists the
 Windows and Linux files, so check only the macOS line):
 
 ```sh
-grep -F 'MeterUsage-0.3.0-mac-arm64.zip' SHA256SUMS | shasum -a 256 -c -
+grep -F 'MeterUsage-0.3.1-mac-arm64.zip' SHA256SUMS | shasum -a 256 -c -
 ```
 
 Expected ZIP SHA-256:
 
 ```text
-4cd05a7a9ef04769dce9d53e6f300ff77b42663c73295f0a6224703b85f3fa8e
+99364d60261a2f28eb51141a5a66d8764176b205e1a53c60937a33f9bc54eba4
 ```
 
 ## Provider coverage
@@ -112,8 +113,8 @@ See [source choices](electron/README.md#source-choices),
 - Live Codex refresh was observed. Claude paid-account allowance was not
   live-tested. Optional support-report delivery and deployed relay limits
   were not verified end to end.
-- The Windows build of this release is unsigned; see [Windows 0.3.0](#windows-030).
-- The Linux build is unsigned and has no in-app updates or Desktop connections; see [Linux 0.3.0](#linux-030).
+- The Windows build of this release is unsigned; see [Windows 0.3.1](#windows-031).
+- The Linux build is unsigned and has no in-app updates or Desktop connections; see [Linux 0.3.1](#linux-031).
   Intel Mac binaries are not provided by this release.
 
 Use Settings > Diagnostics for sanitized diagnostics and **Send report**.
@@ -122,6 +123,20 @@ Review the [report contents and privacy limits](REPORTING.md) before sending.
 Never include tokens, passwords or raw account files in an issue.
 
 ## Build and screenshot identity
+
+0.3.1 (build 102) is a stable update built from `git archive` of main
+`333534f52e07ceef1d15bb699c6c1c277af454bf`. It cuts routine text and controls
+from usage cards, the side notch and Settings (#153, #154) and sets the version
+(#155). The macOS ZIP, the unsigned Windows installer and portable zip, and the
+unsigned Linux AppImage and tar.gz come from that commit and share one
+`SHA256SUMS`; each asset's GitHub digest matches it. Source passed typecheck,
+1076 synthetic tests (10 skipped), production build and hosted CI. macOS was
+compiled on the Mac mini, Developer ID signed, Apple notarized
+(`cb6173cc-cfad-43f4-8691-7b3863fd9ccc`), stapled and Gatekeeper checked
+(`Notarized Developer ID`). The Windows build passed the release workflow (run
+`50372341952`). The Linux packages passed `Scripts/electron/linux-smoke.sh` on
+Xvfb, and the AppImage produced a valid demo JSON report. Screenshots still show
+0.3.0 and predate the 0.3.1 text cuts.
 
 0.3.0 (build 101) is the first public stable Electron release (`--latest`),
 built from `git archive` of main `f92151c143c4b9c4d8b6032657908791cc8d5149`
@@ -289,16 +304,16 @@ Applications. The new artifact does not close the native acceptance gaps above.
 The [screenshot gallery](SCREENSHOTS.md) uses invented demo data and the actual
 release renderer. It replaces old product captures without exposing real accounts.
 
-## Linux 0.3.0
+## Linux 0.3.1
 
-[MeterUsage 0.3.0, build 101](https://github.com/tilorahdotco/meterusage/releases/tag/v0.3.0)
-is an **unsigned** x64 Linux build from `f92151c`. The first Linux build was
+[MeterUsage 0.3.1, build 102](https://github.com/tilorahdotco/meterusage/releases/tag/v0.3.1)
+is an **unsigned** x64 Linux build from `333534f`. The first Linux build was
 0.3.0-beta.28.
 
 | Asset | SHA-256 |
 | --- | --- |
-| `MeterUsage-0.3.0-linux-x64.AppImage` | `ae2a1ebacdcb8fe7a8c1bb4c1a985919e95fc91bc9f7880f1d31be53d0bce89e` |
-| `MeterUsage-0.3.0-linux-x64.tar.gz` | `98b49e1a71faed4bddd026a650e5640231539e59f47c88195f8c8557063e2e4d` |
+| `MeterUsage-0.3.1-linux-x64.AppImage` | `7f63e6b7119ecf03bf461521e14c743be1c784900a594d9462f1d95f380c0f9d` |
+| `MeterUsage-0.3.1-linux-x64.tar.gz` | `b346c8ff993354725b3a05e37fc913f46f90a718d36ca94430c8669649c9f508` |
 
 1. Download one file and `SHA256SUMS`, then run
    `sha256sum -c --ignore-missing SHA256SUMS`.
@@ -317,21 +332,21 @@ page. The build was tested on virtual displays only (a GitHub `ubuntu-latest`
 runner and an Xvfb smoke run), not on a real Linux desktop or tray host
 ([ADR 0050](adr/0050-linux-desktop-shell.md)).
 
-## Windows 0.3.0
+## Windows 0.3.1
 
-[MeterUsage 0.3.0, build 101](https://github.com/tilorahdotco/meterusage/releases/tag/v0.3.0) carries the
+[MeterUsage 0.3.1, build 102](https://github.com/tilorahdotco/meterusage/releases/tag/v0.3.1) carries the
 **unsigned** Windows build for x64 Windows 10/11 alongside the macOS ZIP. Both
-were built from `f92151c`, with one `SHA256SUMS` for all five files. Each
+were built from `333534f`, with one `SHA256SUMS` for all five files. Each
 updater selects only its own platform's asset. The first Windows build,
 [0.3.0-beta.13, build 83](https://github.com/tilorahdotco/meterusage/releases/tag/v0.3.0-beta.13), was Windows-only.
 
 | Asset | SHA-256 |
 | --- | --- |
-| `MeterUsage-0.3.0-win-x64.exe` (per-user installer) | `14b257df9e4cc418c8babe5cf15d7609195c97b468d30c021ca9f20aad8cec6d` |
-| `MeterUsage-0.3.0-win-x64.zip` (portable; cannot update itself) | `84c9621e662029b0eba14caf0ee0131dd09cf54489413e3626b0d4881132cfd7` |
+| `MeterUsage-0.3.1-win-x64.exe` (per-user installer) | `1e2aed23b0fe20ab85d645c568e8bb065163102bd5c3ee8263c7051b53bd0132` |
+| `MeterUsage-0.3.1-win-x64.zip` (portable; cannot update itself) | `2d178a27959aeffb205f922ff83b638225f7aee7dbbe77b16b6f8b03237a41a3` |
 
 1. Download the installer and `SHA256SUMS` from the release.
-2. In PowerShell, run `Get-FileHash -Algorithm SHA256 .\MeterUsage-0.3.0-win-x64.exe`
+2. In PowerShell, run `Get-FileHash -Algorithm SHA256 .\MeterUsage-0.3.1-win-x64.exe`
    and compare it with `SHA256SUMS`.
 3. Run the installer. SmartScreen warns because there is no code-signing
    certificate; choose **More info → Run anyway** only if the hash matches.
@@ -342,6 +357,13 @@ updater selects only its own platform's asset. The first Windows build,
 Data and settings are in `%APPDATA%\MeterUsage`. Uninstall from **Settings →
 Apps**; app data is kept. Later Windows releases install through the
 in-app updater (digest-verified, unsigned; [ADR 0039](adr/0039-windows-updater.md)).
+
+0.3.1's Windows assets were built from `333534f` by the **Windows release
+build** workflow
+([run 50372341952](https://github.com/tilorahdotco/meterusage/actions/runs/50372341952))
+on a GitHub `windows-latest` runner, which ran Windows tests, packaging,
+packaged-app smoke tests, and the silent install, update handoff and uninstall
+check.
 
 0.3.0's Windows assets were built from `f92151c` by the **Windows release
 build** workflow

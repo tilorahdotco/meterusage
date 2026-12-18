@@ -1,6 +1,6 @@
 # Project knowledge
 
-Release documentation refresh: 2026-12-02 for stable 0.3.0, build 101.
+Release documentation refresh: 2026-12-18 for stable 0.3.1, build 102.
 
 ## Contributor checks
 
@@ -34,15 +34,15 @@ Release documentation refresh: 2026-12-02 for stable 0.3.0, build 101.
   `legacy/swift/` and removes them from CI. Historical Swift releases remain
   recovery/reference material. Deletion is still pending. Required Swift
   helpers (`Scripts/electron/*.swift`) and shared `Resources/` assets stay.
-- `Scripts/make-app.sh` pins [Electron 0.3.0, build 101](BETA.md), its
-  `-mac-arm64.zip` filename and SHA-256 (`4cd05a7a…5f3fa8e`). It verifies the download and staged
+- `Scripts/make-app.sh` pins [Electron 0.3.1, build 102](BETA.md), its
+  `-mac-arm64.zip` filename and SHA-256 (`99364d60…bc54eba4`). It verifies the download and staged
   signature before replacement, preserves the published signature, and never
   falls back to a compiler. Preparing output does not install the app.
 - [ADR 0051](adr/0051-electron-stable-release.md) graduates Electron on macOS
   (Apple silicon, signed/notarized) to public stable `0.3.0`, build 101, while
   keeping `MeterUsage-0.3.0-mac-arm64.zip` so legacy Swift 0.2.41 does not run
-  its unverified ad-hoc re-signing updater. Source manifests target `0.3.0`,
-  build 101; packaging sets the bundle version and Settings shows the running
+  its unverified ad-hoc re-signing updater. Source manifests target `0.3.1`,
+  build 102 (0.3.1 published 2026-12-18 from `333534f`); packaging sets the bundle version and Settings shows the running
   bundle version. Grok and API connections retain feature-level Beta badges, and
   Windows/Linux remain unsigned CI-tested builds.
 - Both implementations remain in their current source trees. Shared app name,
