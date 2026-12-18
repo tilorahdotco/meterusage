@@ -55,11 +55,10 @@ Part of [project knowledge](../KB.md). Settings, onboarding, cards, heatmaps, si
   the heatmap on, the 30-day sparkline is hidden. Usage by period and active-window burn
   also use closed disclosures. Quota, eligible reset actions and heatmaps stay
   visible. Spacing and sparkline height are reduced without changing font-size
-  choices or source values. Static exports retain all recorded metrics and full
-  period/burn data without those disclosures.
+  choices or source values. Static exports retain full period/burn data without
+  those disclosures.
 
-- Static shared cards omit footer actions, reset buttons and the heatmap
-  selector. Credit details and the week-count label remain. Export heatmaps omit
+- Static shared cards omit footer actions and reset buttons. Credit details and the week-count label remain. Export heatmaps omit
   the unused hover readout space. Live readouts also use only their text height. Full-height capture,
   frozen account selection and the 250-pixel export width remain unchanged.
   Dark secondary text uses `#b0b0b8`; light text and semantic colors retain their

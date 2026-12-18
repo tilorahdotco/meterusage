@@ -40,7 +40,8 @@ function ServiceStatuses({ state, action }: { state: ViewState; action: (r: Requ
   const rows = normalizeProviderOrder(state.settings.providerOrder).flatMap(provider => { const status = state.snapshot.statuses[provider]; return status ? [{ provider, status }] : []; });
   const healthy = (loaded: Loaded<ServiceStatus>) => loaded.status === "value" && loaded.value.severity === "operational" && !loaded.value.stale && !loaded.value.refreshError;
   // A healthy day shows nothing; the row appears only for an incident, a stale reading or a failure (ADR 0042 amendment).
-  if (!rows.length || rows.every(r => healthy(r.status))) return null;
+  // Startup (not checked yet) also shows nothing, so the panel never jumps when the first checks come back healthy.
+  if (!rows.some(r => r.status.status === "missing" || r.status.status === "value" && !healthy(r.status))) return null;
   // Incidents, stale readings and failures get their own line with details.
   return <section className="service-status" aria-label="Service status">{rows.length ? rows.map(({ provider, status: loaded }) => {
     const name = <span className="service-name"><Mark slot={primary(provider)} state={state} /><strong>{providerNames[provider]}</strong></span>;

@@ -444,7 +444,7 @@ it("shows idle and failed public status sources without inventing unsupported pr
   view.snapshot.refreshing = true;
   expect(renderApp(view)).toContain("Checking…");
   view.snapshot.refreshing = false; view.snapshot.statuses.codex = { status: "idle" };
-  expect(renderApp(view)).toContain("Not checked yet");
+  expect(renderApp(view)).not.toContain("Not checked yet"); expect(renderApp(view)).not.toContain('aria-label="Service status"');
 });
 
 it("shows the age of the last successful public status check", () => {
@@ -733,7 +733,7 @@ it("renders the preferred provider groups in Settings, usage, tray and notch", (
     const second = surface === "settings" ? 'aria-label="Reorder Codex"' : surface === "notch" ? 'aria-label="Show Codex details' : surface === "tray" ? "22%" : 'title="Codex"';
     expect(markup.indexOf(first), surface).toBeGreaterThanOrEqual(0); expect(markup.indexOf(first)).toBeLessThan(markup.indexOf(second));
   }
-  s.statuses = { codex: { status: "idle" }, claude: { status: "idle" } };
+  s.statuses = { codex: missing(new Unavailable("offline"), "codex"), claude: missing(new Unavailable("offline"), "claude") };
   const markup = renderApp(view);
   expect(markup.indexOf("<strong>Claude</strong>")).toBeLessThan(markup.indexOf("<strong>Codex</strong>"));
 });
@@ -1326,6 +1326,11 @@ it("hides service status while every provider is healthy and shows it for an inc
   view.snapshot.statuses = { codex: value({ provider: "codex", severity: "operational", description: "All systems operational", checkedAt: now }), claude: value({ provider: "claude", severity: "operational", description: "All systems operational", checkedAt: now }) } as ViewState["snapshot"]["statuses"];
   const markup = renderApp(view);
   expect(markup).not.toContain('aria-label="Service status"'); expect(markup).not.toContain("All services operational");
+  view.snapshot.statuses = { codex: { status: "idle" }, claude: value({ provider: "claude", severity: "operational", description: "All systems operational", checkedAt: now }) } as ViewState["snapshot"]["statuses"];
+  expect(renderApp(view)).not.toContain('aria-label="Service status"');
+  view.snapshot.statuses.codex = missing(new Unavailable("offline"), "codex");
+  expect(renderApp(view)).toContain('aria-label="Service status"');
+  view.snapshot.statuses.codex = value({ provider: "codex", severity: "operational", description: "All systems operational", checkedAt: now });
   view.snapshot.statuses.claude = value({ provider: "claude", severity: "degraded", description: "Elevated errors", checkedAt: now });
   expect(renderApp(view)).toContain("Elevated errors"); expect(renderApp(view)).toContain('aria-label="Codex status: Operational. Open status page"');
 });
