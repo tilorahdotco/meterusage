@@ -4,11 +4,11 @@ Electron is the sole offered app, default download and active target for new
 MeterUsage features. Historical Swift source/releases remain archived recovery
 and reference material under [ADR 0051](../adr/0051-electron-stable-release.md).
 
-The current public stable release is **0.3.0, build 101**, for Apple silicon and
+The current public stable release is **0.3.1, build 102**, for Apple silicon and
 macOS 13+ (with unsigned x64 builds for Windows and Linux). Use the
 [release installation guide](../BETA.md) or run
 `Scripts/make-app.sh` for verified prebuilt preparation. The macOS ZIP is Developer ID
-signed, notarized and stapled. Source manifests carry `0.3.0`, build 101
+signed, notarized and stapled. Source manifests carry `0.3.1`, build 102
 ([ADR 0051](../adr/0051-electron-stable-release.md)); packaging sets the bundle
 version and Settings shows the running bundle version. Legacy Swift builds only
 from `legacy/swift/` (ADR 0045).

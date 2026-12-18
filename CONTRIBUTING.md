@@ -135,9 +135,9 @@ See [`docs/DEMO.md`](docs/DEMO.md) for the data and privacy rules.
 
 ## TypeScript Electron app
 
-The current public stable release is `0.3.0`, build 101 ([ADR 0051](docs/adr/0051-electron-stable-release.md)). Request
+The current public stable release is `0.3.1`, build 102 ([ADR 0051](docs/adr/0051-electron-stable-release.md)). Request
 headers and client info report the running bundle version. `Scripts/make-app.sh` pins
-`0.3.0`, build 101. See the
+`0.3.1`, build 102. See the
 [release guide](docs/BETA.md) and the [Electron guide](docs/electron/README.md) for source choices
 and known limits.
 
