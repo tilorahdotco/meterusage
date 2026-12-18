@@ -30,7 +30,7 @@ it("shows the running bundle version in Settings without a stale fallback", () =
   view.appVersion = "0.3.0-beta.1";
   expect(renderApp(view, "settings")).toContain("MeterUsage 0.3.0-beta.1");
   delete view.appVersion;
-  expect(renderApp(view, "settings")).toContain("MeterUsage · Cost figures");
+  expect(renderApp(view, "settings")).toContain('settings-footer">MeterUsage</p>');
   expect(renderApp(view, "settings")).not.toContain("MeterUsage 0.2.41");
 });
 it("passes the saved size to notch details without scaling the strip or share surface", () => {
@@ -297,11 +297,11 @@ it("shows unavailable reset status without a redemption action", () => {
   view.snapshot.quotas.codex = value(q);
   for (const status of ["consumed", "revoked", undefined]) {
     q.resetCredits = [{ id: "c", title: "Reset", status }];
-    const markup = renderApp(view); expect(markup).not.toContain("Use reset"); expect(markup).toContain(status ? status[0].toUpperCase() + status.slice(1) : "Status not reported");
+    const markup = renderApp(view); expect(markup).not.toContain("Use reset"); if (status) expect(markup).toContain(status[0].toUpperCase() + status.slice(1)); else expect(markup).not.toContain("not reported");
   }
   q.canConsumeReset = true;
   q.resetCredits = [{ id: "c", title: "Reset", status: "AVAILABLE", expiresAt: now + 1000 }]; expect(renderApp(view)).toContain("Use reset");
-  q.resetCredits[0].expiresAt = now; expect(renderApp(view)).not.toContain("Use reset"); expect(renderApp(view)).toContain("expired");
+  q.resetCredits[0].expiresAt = now; expect(renderApp(view)).not.toContain("Use reset"); expect(renderApp(view)).toContain("Expired");
 });
 
 it("limits the reset visibility setting to live notch details, keeping flyout redemption", () => {
@@ -657,7 +657,7 @@ it("keeps static exports free of actions and selectors while retaining credit an
     expect(live).toContain(action); expect(exported).not.toContain(action);
   }
   expect(exported).not.toMatch(/<(button|select)\b/);
-  for (const data of ["1 earned reset credit", "Full reset", "Available", "Expires", "12 weeks · 14 quiet weeks hidden", "1,234,567 tokens, 2 sessions", "80%<small> used</small>"]) {
+  for (const data of ["1 earned reset credit", "Full reset", "Expires", "12 weeks · 14 quiet weeks hidden", "1,234,567 tokens, 2 sessions", "80%<small> used</small>"]) {
     expect(live).toContain(data); expect(exported).toContain(data);
   }
 });
@@ -870,7 +870,7 @@ it.each([false, true])("uses one heatmap Tab stop and navigates full-history %s 
   let active = 0;
   vi.mocked(useRef).mockReturnValueOnce({ current: null }); vi.mocked(useEffect).mockImplementationOnce(() => {});
   vi.mocked(useState).mockReturnValueOnce([undefined, () => {}]).mockReturnValueOnce([undefined, () => {}]);
-  const grid = ActivityHeatmap({ title: "Activity", scope: "Synthetic", label: "Test calendar", fullHistory, children: "cells" }).props.children[2].props.children[0].props.children[1];
+  const grid = ActivityHeatmap({ title: "Activity", scope: "Synthetic", label: "Test calendar", fullHistory, children: "cells" }).props.children[1].props.children[0].props.children[1];
   const cells = Array.from({ length: count }, (_, index) => ({
     tagName: "SPAN", dataset: {}, tabIndex: index === 0 ? 0 : -1,
     classList: { contains: (name: string) => name === "heatmap-cell" && index <= last },
@@ -921,7 +921,7 @@ it("shows exact heatmap hover and focus readings in a natural-height row", () =>
   const hover = vi.fn(), focus = vi.fn();
   vi.mocked(useRef).mockReturnValueOnce({ current: null }); vi.mocked(useEffect).mockImplementationOnce(() => {});
   vi.mocked(useState).mockReturnValueOnce([undefined, hover]).mockReturnValueOnce([undefined, focus]);
-  const content = ActivityHeatmap({ title: "Activity", scope: "Synthetic", label: "Calendar", children: "cells" }).props.children[2];
+  const content = ActivityHeatmap({ title: "Activity", scope: "Synthetic", label: "Calendar", children: "cells" }).props.children[1];
   const grid = content.props.children[0].props.children[1];
   const cell = { dataset: { readout: "Oct 15, 2026 · 123,456,789 tokens · 12,345 sessions" }, classList: { contains: () => true }, tabIndex: 0 };
   grid.props.onPointerOver({ target: { closest: () => cell } });
@@ -1323,10 +1323,10 @@ it("names the reset day as today, tomorrow, or the weekday", () => {
 it("warns on fast burn before 80%, marks even pace, and counts down only to a reset that comes first", () => {
   const render = (win: ReturnType<typeof window>) => renderToStaticMarkup(createElement(Meter, { w: win, now, pacing: true }));
   const fast = render(window("5-hour", 50, now + 4 * 3600000, 300));
-  expect(fast).toContain('style="color:var(--warn)">50%'); expect(fast).toContain("Burning fast"); expect(fast).toContain('<b class="meter-pace" style="left:20%">');
+  expect(fast).toContain('style="color:var(--warn)">50%'); expect(fast).not.toContain("Burning fast"); expect(fast).toContain('<b class="meter-pace" style="left:20%">');
   expect(fast).toContain("Runs out in ~1h"); expect(fast).not.toContain("(in ");
   const calm = render(window("Weekly", 10, now + 3 * 86400000, 10080));
-  expect(calm).toContain('style="color:var(--good)">10%'); expect(calm).toContain("Well paced"); expect(calm).toContain("(in 3d)"); expect(calm).not.toContain("Runs out");
+  expect(calm).toContain('style="color:var(--good)">10%'); expect(calm).not.toContain("Well paced"); expect(calm).toContain("Resets in 3d"); expect(calm).not.toContain("Runs out");
 });
 
 it("folds healthy service status into one line that keeps each status-page link", () => {
@@ -1344,7 +1344,7 @@ it("dates reset credit expiry in the reset line's style", () => {
   const view = state(), q = quota("codex", [], now), expires = now + 3 * 86400000; q.resetCreditCount = 1;
   q.resetCredits = [{ id: "c", title: "Full reset", status: "available", expiresAt: expires }]; view.snapshot.quotas.codex = value(q);
   const markup = renderApp(view);
-  expect(markup.replace(/<span class="nowrap">([^<]*)<\/span>/g, "$1")).toContain(`Available · Expires ${new Date(expires).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}`);
+  expect(markup.replace(/<span class="nowrap">([^<]*)<\/span>/g, "$1")).toContain(`<p class="secondary">Expires ${new Date(expires).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}`);
   // Locale-independent: the date text sits after "Expires", and in English its "Nov 30" part is wrapped whole.
   if (/[A-Z][a-z]{2} \d{1,2}/.test(new Date(expires).toLocaleDateString([], { month: "short", day: "numeric" }))) expect(markup).toMatch(/Expires [^<]*<span class="nowrap">[A-Z][a-z]{2} \d{1,2}<\/span>/);
 });
@@ -1374,8 +1374,7 @@ it("wraps narrow meter notes and labels between phrases, never inside a date or 
   const render = (win: ReturnType<typeof window>) => renderToStaticMarkup(createElement(Meter, { w: win, now, pacing: true }));
   const calm = render(window("Weekly · All models", 10, now + 3 * 86400000, 10080));
   expect(calm).toContain('<span class="nowrap">Weekly</span> · <span class="nowrap">All models</span>');
-  expect(calm).toMatch(/<span class="reset-line"[^>]*><span class="nowrap">resets [A-Za-z]+,<\/span>/);
-  expect(calm).toContain('<span class="nowrap">(in 3d)</span>');
+  expect(calm).toMatch(/<span class="reset-line" title="Resets [^"]+"><span class="nowrap">Resets in 3d<\/span>/);
   const css = readFileSync("src/renderer/style.css", "utf8"), styles = readFileSync("src/renderer/interface-styles.css", "utf8");
   expect(css).toContain(".quota-window .runs-out { color: var(--warn); font-weight: 600; white-space: nowrap; }");
   expect(css).toContain(".quota-window .meter-note > span:not(.reset-line) { display: inline-block;");
@@ -1384,9 +1383,17 @@ it("wraps narrow meter notes and labels between phrases, never inside a date or 
   expect(styles).not.toMatch(/^\.meter-ascii \{/m);
 });
 
-it("keeps the quiet-day count out of the strip readout and pluralises its day count", () => {
+it("keeps the quiet-day count and an idle day count out of the strip readout", () => {
   const strip = (amounts: number[]) => renderToStaticMarkup(createElement(ActivityHeatmap, { title: "Activity", scope: "Synthetic", label: "Test strip", chart: "trace", children: amounts.map((amount, i) => createElement(HeatmapCell, { key: i, amount, peak: 5, readout: `${amount}`, label: `Day ${i}` })) }));
   const quiet = strip([...Array(21).fill(0), 4]);
-  expect(quiet).toContain("3 quiet weeks collapsed"); expect(quiet).toContain('<span class="secondary">1 day shown</span>');
-  expect(strip([1, 2])).toContain('<span class="secondary">2 days shown</span>');
+  expect(quiet).toContain("3 quiet weeks collapsed"); expect(quiet).toContain('<div class="heatmap-readout" aria-hidden="true"><span class="secondary">\u00a0</span></div>');
+  expect(strip([1, 2])).not.toContain("days shown");
+});
+
+it("omits a missing local-log note but keeps real local read failures", () => {
+  const view = state(); view.snapshot.slots = [primary("codex")]; view.snapshot.usages = {};
+  view.snapshot.activities = { codex: missing(new Unavailable("dataNotFound", "Codex usage"), "codex") };
+  expect(renderApp(view)).not.toContain("Codex usage not found");
+  view.snapshot.activities = { codex: missing(new Unavailable("failed", "Codex"), "codex") };
+  expect(renderApp(view)).toContain("Couldn&#x27;t read Codex usage");
 });

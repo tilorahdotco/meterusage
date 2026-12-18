@@ -109,7 +109,7 @@
 
 /* ── Flight Deck: amber LEDs on a graphite panel ── */
 :is(.app, .style-option).ui-flightDeck { --canvas: #11120d; --surface: #17180f; --well: #27281e; --border: #36372b; --text: #ece8d4; --text-muted: #9c9981; --good: #9be26b; --warn: #ffb000; --alert: #ff5434; --brand: #ffb000; --ui-font: var(--ui-mono); font-family: var(--ui-font); }
-.ui-flightDeck :is(h1, h2, h3, dt, legend, .badge, .heatmap-caption), .style-option.ui-flightDeck .style-name { text-transform: uppercase; letter-spacing: .12em; }
+.ui-flightDeck :is(h1, h2, h3, dt, legend, .badge), .style-option.ui-flightDeck .style-name { text-transform: uppercase; letter-spacing: .12em; }
 .ui-flightDeck h1 { letter-spacing: .2em; }
 .ui-flightDeck h3 { font-size: 10px; }
 .ui-flightDeck .provider-card { border-radius: 8px; box-shadow: inset 0 1px 0 #ffffff0a; }

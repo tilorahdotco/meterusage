@@ -65,13 +65,13 @@ it("renders exact UTC snapshot age, old-month period and separate billing withou
   const { c, view } = await setup();
   c.apiBilling = { openai: { status: "value", stale: false, value: snapshot("openai") }, anthropic: { status: "value", stale: true, value: snapshot("anthropic", Date.parse("2026-09-30T23:45:12Z")) } };
   const markup = renderToStaticMarkup(createElement(ApiBillingCards, { state: view() }));
-  for (const text of ["OpenAI API", "Anthropic API", "API billing", "Provider-reported billing in USD", "Oct 1–16 · fetched 12:34 UTC", "Stale · Sep 1–30 · fetched Sep 30, 23:45 UTC", "2026-09-30T23:45:12.000Z", "2026-10-16T12:34:56.000Z", "Add your credit in Settings"]) expect(markup).toContain(text);
+  for (const text of ["OpenAI API", "Anthropic API", "API billing", "Provider-reported billing in USD", "Oct 1–16", "Sep 1–30", "Fetched 12:34 UTC", "Stale · fetched Sep 30<", "Excludes Priority Tier costs", "2026-09-30T23:45:12.000Z", "2026-10-16T12:34:56.000Z", "Add your credit in Settings"]) expect(markup).toContain(text);
   for (const text of ["tokens", "quota", "%", "current month", "Codex", "Claude Desktop"]) expect(markup).not.toContain(text);
 });
 it("separates API setup from app connections and explains one-time Admin keys", async () => {
   const { view } = await setup();
   const markup = renderToStaticMarkup(createElement(ApiBillingConnections, { state: view(), action: async () => {} }));
-  for (const text of ["OpenAI API", "Anthropic API", "Admin key", "Pasted keys are cleared on submit", "No billing snapshot yet.", "Fetch billing"]) expect(markup).toContain(text);
+  for (const text of ["OpenAI API", "Anthropic API", "Needs an organization Admin key", "Pasted keys are cleared on submit", "No billing snapshot yet.", "Fetch billing"]) expect(markup).toContain(text);
   expect(markup.match(/type="password"/g)).toHaveLength(2);
   const connections = renderToStaticMarkup(createElement(Connections, { state: view(), action: async () => {} }));
   for (const text of ["OpenAI API", "Anthropic API", 'type="password"', "API connections", "Fetch billing"]) expect(connections).not.toContain(text);

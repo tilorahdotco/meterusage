@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## 2026-12-18
+
+- Usage cards and Settings show less text. Meter notes show a reset countdown ("Resets in 4h 26m") with the exact time on hover, and drop routine pace labels; "Runs out in ~2d 9h" still warns when you will run out before the reset. Activity charts drop the scope line ("Claude account · all devices · 12 weeks", now a tooltip) and the "64 days shown" filler. Reset credits drop "Available". A card no longer says "Antigravity usage not found" when there are simply no local logs.
+- API connections in Settings: a one-line description, key help only until the first fetch, credit help only until a credit is saved, and a short "Fetched 02:21 UTC" line with the period and Anthropic's Priority Tier note on hover. The footer shows only the version.
+
 ## 2026-12-17
 
 - Internal. Nothing changes for you. The test suite now creates its temporary fixtures under the resolved temp root, so it passes on macOS, where `/var` is a symlink to `/private/var`, and finishes in about 7 seconds instead of about 2 minutes. No product code changed.

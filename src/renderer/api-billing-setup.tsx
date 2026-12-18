@@ -3,7 +3,8 @@ import { apiBillingNames, maxPrepaidUSD, prepaidDay, prepaidPreferenceKeys, vali
 import type { Request } from "../shared/ipc";
 
 // Windows offers only the one-time key; macOS can explicitly save in Keychain.
-export function ApiBillingSetup({ provider, disabled, action, savedKey = true }: { provider: ApiBillingProvider; disabled: boolean; action: (request: Request) => Promise<boolean | void>; savedKey?: boolean }) {
+// Where to get a key shows only until the first billing snapshot arrives.
+export function ApiBillingSetup({ provider, disabled, action, savedKey = true, help = true }: { provider: ApiBillingProvider; disabled: boolean; action: (request: Request) => Promise<boolean | void>; savedKey?: boolean; help?: boolean }) {
   const input = useRef<HTMLInputElement>(null), pending = useRef(false);
   const remember = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export function ApiBillingSetup({ provider, disabled, action, savedKey = true }:
     {savedKey && <><button type="button" disabled={disabled || busy} onClick={() => fetchBilling(true)}>{busy ? "Fetching…" : "Use saved key"}</button><span className="secondary api-or">or</span></>}
     <input ref={input} className="api-key-input" aria-label={`${apiBillingNames[provider]} Admin key`} type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={8192} required disabled={disabled || busy} placeholder="Paste Admin key" />
     <button type="submit" disabled={disabled || busy}>{busy ? "Fetching…" : "Fetch billing"}</button>
-    <p className="secondary connection-help">Get one in {provider === "openai" ? "OpenAI Platform → Organization settings → Admin keys" : "Anthropic Console → Settings → Admin keys"}.</p>
+    {help && <p className="secondary connection-help">Get one in {provider === "openai" ? "OpenAI Platform → Organization settings → Admin keys" : "Anthropic Console → Settings → Admin keys"}.</p>}
     {savedKey && <label className="secondary connection-help api-key-save"><input ref={remember} type="checkbox" defaultChecked disabled={disabled || busy} /> Save key in macOS Keychain</label>}
   </form>;
 }
@@ -67,7 +68,7 @@ export function PrepaidCreditSetup({ provider, values, disabled, action }: { pro
     } finally { setBusy(false); }
   };
   return <form className="api-billing-setup api-prepaid" onSubmit={async event => { event.preventDefault(); await save(false); }}>
-    <p className="secondary connection-help">{provider === "openai" ? "If OpenAI reports no balance, enter your credit to estimate what's left." : "Anthropic reports no balance. Enter your credit to estimate what's left."}</p>
+    {!(typeof stored === "number" && stored > 0) && <p className="secondary connection-help">{provider === "openai" ? "If OpenAI reports no balance, enter your credit to estimate what's left." : "Anthropic reports no balance. Enter your credit to estimate what's left."}</p>}
     <label className="api-key-field"><span className="secondary">Credit (USD)</span><input ref={amount} aria-label={`${name} prepaid credit in USD`} type="number" min="0.01" max={maxPrepaidUSD} step="0.01" required disabled={disabled || busy} defaultValue={typeof stored === "number" && stored > 0 ? stored : undefined} placeholder="e.g. 50" /></label>
     <label className="api-key-field"><span className="secondary">Added on (UTC)</span><input ref={since} aria-label={`${name} prepaid credit date`} type="date" required disabled={disabled || busy} defaultValue={typeof storedSince === "string" ? storedSince : undefined} /></label>
     <label className="secondary connection-help api-key-save"><input ref={monthly} type="checkbox" disabled={disabled || busy} defaultChecked={values[keys.monthly] === true} /> Renews monthly on this day</label>

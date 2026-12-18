@@ -113,6 +113,12 @@ describe.each([
     expect(html).toContain(`${provider === "openai" ? "OpenAI" : "Anthropic"} API prepaid credit in USD`);
     expect(html).toContain(provider === "anthropic" ? "Anthropic reports no balance" : "If OpenAI reports no balance");
   });
+  it("hides setup help once a credit is saved or a snapshot exists", () => {
+    const saved = renderToStaticMarkup(createElement(PrepaidCreditSetup, { provider, values: { [amountKey]: 25, [sinceKey]: "2026-10-05" }, disabled: false, action: vi.fn() }));
+    expect(saved).not.toContain("reports no balance"); expect(saved).toContain("Clear");
+    const setup = (help: boolean) => renderToStaticMarkup(createElement(ApiBillingSetup, { provider, disabled: false, action: vi.fn(), help }));
+    expect(setup(true)).toContain("Get one in"); expect(setup(false)).not.toContain("Get one in");
+  });
   it("stops at the first failed write so the amount never pairs with a stale date", async () => {
     const { action, form } = mount({ [amountKey]: 10, [sinceKey]: "2026-09-01" }, "25", "2026-10-05", [true, false]);
     await form.props.onSubmit({ preventDefault: vi.fn() });
