@@ -1,13 +1,14 @@
 import { grokBotConnectionErrors } from "../src/main/providers/grok-bot-desktop";
 import { it, expect, vi } from "vite-plus/test";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync, mkdirSync, symlinkSync, readlinkSync, realpathSync } from "node:fs";
+import { mkdtempSync, rmSync, mkdirSync, readlinkSync, realpathSync } from "node:fs";
 import { tmpdir, hostname } from "node:os";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { providers, type Provider } from "../src/domain/models";
 import type { HTTP } from "../src/main/providers/transport";
 import type { Source } from "../src/main/composition";
+import { posixSymlink } from "./posix-fs";
 
 it.each([
   { candidate: false, keyboard: false, retainedZoom: false, onboarding: true },
@@ -637,8 +638,8 @@ it.each(["duplicate", "invalid", "nested", "json"])("handles isolated profile st
     [join(root, "electron/SingletonLock"), `${hostname()}-${process.pid}`],
     [join(socketDirectory, "SingletonCookie"), scenario === "invalid" ? "987654321" : "123456789"],
   ]);
-  for (const [path, target] of links) symlinkSync(target, path);
-  if (scenario === "nested") symlinkSync(socketDirectory, join(root, "connections"));
+  for (const [path, target] of links) posixSymlink(target, path);
+  if (scenario === "nested") posixSymlink(socketDirectory, join(root, "connections"));
   const application = Object.assign(new EventEmitter(), {
     isPackaged: false, setName: vi.fn(), setPath: vi.fn(),
     whenReady: vi.fn(() => Promise.resolve()), requestSingleInstanceLock: vi.fn(() => false),

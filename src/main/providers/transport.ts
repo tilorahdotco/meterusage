@@ -15,16 +15,17 @@ function windowsUserBins(home: string, env: NodeJS.ProcessEnv, name?: string) {
   const path = pathFor("win32");
   return [path.join(supportRoot(home, "win32", env), "npm"), path.join(home, ".cargo", "bin"), ...(name === "opencode" ? [path.join(home, ".bun", "bin")] : []), path.join(home, ".local", "bin")];
 }
-export function cliPath(name: string, home: string, env: NodeJS.ProcessEnv, platform: Platform = process.platform): string {
-  if (platform === "win32") {
-    const path = pathFor("win32"), dirs = [...windowsUserBins(home, env, name), ...windowsSearchPath(env)];
-    // Windows search order: folder by folder, a native executable before a .cmd/.bat shim in the same folder.
-    for (const dir of dirs) for (const extension of [".exe", ".cmd", ".bat"]) {
-      const candidate = path.join(dir, name + extension);
-      try { if (statSync(candidate).isFile()) return candidate; } catch { /* Probe the next folder. */ }
-    }
-    throw new Unavailable("cliNotFound", name);
+function windowsCliPath(name: string, home: string, env: NodeJS.ProcessEnv): string {
+  const path = pathFor("win32"), dirs = [...windowsUserBins(home, env, name), ...windowsSearchPath(env)];
+  // Windows search order: folder by folder, a native executable before a .cmd/.bat shim in the same folder.
+  for (const dir of dirs) for (const extension of [".exe", ".cmd", ".bat"]) {
+    const candidate = path.join(dir, name + extension);
+    try { if (statSync(candidate).isFile()) return candidate; } catch { /* Probe the next folder. */ }
   }
+  throw new Unavailable("cliNotFound", name);
+}
+export function cliPath(name: string, home: string, env: NodeJS.ProcessEnv, platform: Platform = process.platform): string {
+  if (platform === "win32") return windowsCliPath(name, home, env);
   const paths = ["/opt/homebrew/bin", "/usr/local/bin", join(home, ".cargo/bin"), ...(name === "opencode" ? [join(home, ".bun/bin")] : []), join(home, ".local/bin"), ...(env.PATH ?? "/usr/bin:/bin").split(":")];
   for (const dir of paths) { const path = join(dir, name); try { accessSync(path, constants.X_OK); return path; } catch { /* Probe common GUI install paths. */ } }
   throw new Unavailable("cliNotFound", name);

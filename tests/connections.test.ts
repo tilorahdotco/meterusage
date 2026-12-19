@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
-import { accessSync, chmodSync, constants, existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -14,6 +14,7 @@ import * as transport from "../src/main/providers/transport";
 import { parseRequest, projectSettings } from "../src/main/ipc";
 import { modelMacOSHost } from "./macos-host";
 import { appVersion } from "../src/main/version";
+import { posixSymlink, posixChmod } from "./posix-fs";
 
 modelMacOSHost();
 
@@ -73,7 +74,7 @@ if (r.method==='account/rateLimits/read') send({id:r.id,result:{rateLimits:{prim
 if (r.method==='account/rateLimitResetCredit/consume') { fs.writeFileSync(path.join(process.env.CODEX_HOME,'reset-request'),JSON.stringify(r.params)); send({id:r.id,result:{outcome:'reset'}}); }
 if (r.method==='account/logout') { ${logoutFailure === "wait" ? "" : `send(${logoutFailure ? "{id:r.id,error:{code:-1}}" : "{id:r.id,result:{}}"});`} }
 });\n`);
-  chmodSync(binary, 0o755); return binary;
+  posixChmod(binary, 0o755); return binary;
 }
 function savedPreferences(): Command {
   const stored = new Map<string, { type: string; value: string }>();
@@ -531,7 +532,7 @@ it("connects, reloads and disconnects Codex through the isolated JSON test profi
 });
 it("keeps Codex helper authentication isolated and removes only its own login on disconnect", async () => {
   const root = temp(), binary = fakeCodex(root), launch = launchConfiguration([], { PATH: root, OPENAI_API_KEY: "OMIT_INHERITED_API_KEY" }, root);
-  symlinkSync(process.execPath, join(root, "node"));
+  posixSymlink(process.execPath, join(root, "node"));
   writeFileSync(binary, readFileSync(binary, "utf8").replace(`#!${process.execPath}`, "#!/usr/bin/env node"));
   const preferences = await Preferences.load(launch, async () => "");
   const connections = new DesktopConnections(launch, preferences, "/not-a-helper", () => {});

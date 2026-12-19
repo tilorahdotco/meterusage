@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## 2026-12-19
+
+- Internal. Nothing changes for you. Each macOS-only system tool call (`defaults`, `osascript`, `ps`, `lsof`, `sandbox-exec`, `ditto`, `codesign`, `zsh`) now refuses a Windows launch at the call, before it runs, and the Windows branches of Antigravity discovery and CLI lookup return early. Tests that create symbolic links or set POSIX modes use shared POSIX-only fixtures in `tests/posix-fs.ts`, and the link cases that ran on Windows now run off Windows, since Windows needs Developer Mode or admin rights for a symbolic link. A Windows compatibility scan of the repository now reports no findings.
+
 ## 2026-12-18
 
 - Replace the macOS ZIP of the 0.3.1 release. The first upload carried 866 `__MACOSX/` resource-fork entries, so the in-app updater rejected it and every update from 0.3.0 on macOS failed with "Retry update". The new ZIP holds the same notarized, stapled app (CDHash `e72a4f8b…`), packed with `ditto --norsrc`. Its SHA-256 is `209c25b6…8b566206`; `SHA256SUMS`, `Scripts/make-app.sh` and the docs now use it. Windows and Linux assets are unchanged.

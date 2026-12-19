@@ -156,7 +156,7 @@ export class DesktopConnections {
   private async claudeAttempt(password: string | Decrypt, signal: AbortSignal, check: () => void, expected?: string, reading?: (stage: keyof typeof desktopReadErrors) => void, redeem?: ClaudeRedemption) {
     const windows = this.windows ? { root: this.windowsAppData("Claude") } : undefined;
     check();
-    const credential = await readDesktopCredential(this.launch.home, password, this.now(), reading, this.command, signal, windows);
+    const credential = await readDesktopCredential(this.launch.home, password, this.now(), reading, this.command, signal, windows, this.launch.platform);
     check();
     if (expected && credential.identity !== expected) throw new Unavailable("notSignedIn", "Claude Desktop");
     let raw: string, claim: string | undefined, verified = false;
@@ -192,7 +192,7 @@ export class DesktopConnections {
       try { if (verified) await verify(); }
       finally {
         check();
-        const after = await readDesktopCredential(this.launch.home, password, this.now(), undefined, this.command, signal, windows);
+        const after = await readDesktopCredential(this.launch.home, password, this.now(), undefined, this.command, signal, windows, this.launch.platform);
         check();
         if (after.identity !== credential.identity || after.cookie !== credential.cookie) throw new Unavailable("notSignedIn", "Claude Desktop");
       }
@@ -207,7 +207,7 @@ export class DesktopConnections {
   }
   private async cursor(signal: AbortSignal, guard: () => void, expected?: string) {
     guard(); signal.throwIfAborted();
-    const credential = await readCursorCredential(this.launch.home, this.now(), this.command, signal);
+    const credential = await readCursorCredential(this.launch.home, this.now(), this.command, signal, this.launch.platform);
     const check = () => {
       guard(); signal.throwIfAborted();
       if (credential.expiresAt <= this.now() + 60000) throw new Unavailable("notSignedIn", "Grok Bot via Cursor");
@@ -218,14 +218,14 @@ export class DesktopConnections {
     try {
       cursorIdentity(await this.http(endpoints.cursorIdentity, "grok", credential.cookie, signal), credential);
       check();
-      const verified = await readCursorCredential(this.launch.home, this.now(), this.command, signal);
+      const verified = await readCursorCredential(this.launch.home, this.now(), this.command, signal, this.launch.platform);
       check();
       if (verified.identity !== credential.identity || verified.store !== credential.store) throw new Unavailable("notSignedIn", "Grok Bot via Cursor");
       raw = await this.http(endpoints.cursorGrok, "grok", credential.cookie, signal);
     } finally {
       // Never reread a private store after cancellation or consent revocation.
       check();
-      const after = await readCursorCredential(this.launch.home, this.now(), this.command, signal);
+      const after = await readCursorCredential(this.launch.home, this.now(), this.command, signal, this.launch.platform);
       if (after.identity !== credential.identity || after.store !== credential.store) throw new Unavailable("notSignedIn", "Grok Bot via Cursor");
       check();
     }

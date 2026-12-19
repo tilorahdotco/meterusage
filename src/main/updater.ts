@@ -82,6 +82,8 @@ export async function stageUpdate(release: Release, data: Uint8Array, command: C
   const run: Command = (binary, args, options) => command(binary, args, { ...options, signal });
   const directory = await mkdtemp(join(await realpath(tmpdir()), "MeterUsageUpdate-")), zip = join(directory, `MeterUsage-${release.version}.zip`), bundle = join(directory, "MeterUsage.app");
   try {
+  // ditto and codesign are macOS tools; Windows stages its installer in stageWindowsInstaller.
+  if (process.platform === "win32") throw new Error("Invalid update bundle");
   await writeFile(zip, data, { mode: 0o600 });
   await run("/usr/bin/ditto", ["-x", "-k", zip, directory], { timeoutMs: 30000 });
   async function checkLinks(root: string) {
@@ -129,6 +131,7 @@ export function installScript(current: string, staged: string, pid: number): str
   // Copy on the destination filesystem before moving the current bundle.
   // An incomplete copy never removes the user's working application.
   if (!Number.isSafeInteger(pid) || pid <= 0) throw new Error("Invalid process");
+  if (process.platform === "win32") throw new Error("No zsh on Windows");
   return `#!/bin/zsh\nset -eu\ncurrent=${quote(current)}\nstaged=${quote(staged)}\nreplacement="$current.replacement.$$"\nbackup="$current.backup.$$"\nstage="${'${staged:h}'}"\nhelper="${'${0:h}'}"\ntrap '/bin/rm -rf "$replacement" "$stage" "$helper"' EXIT\nfor attempt in {1..30}; do\n  if ! /bin/kill -0 ${pid} 2>/dev/null; then break; fi\n  /bin/sleep 1\ndone\nif /bin/kill -0 ${pid} 2>/dev/null; then exit 1; fi\n/usr/bin/ditto "$staged" "$replacement"\n/usr/bin/codesign --verify --deep --strict "$replacement"\n/bin/mv "$current" "$backup"\nif ! /bin/mv "$replacement" "$current"; then\n  /bin/mv "$backup" "$current"\n  exit 1\nfi\n/usr/bin/open "$current"\n/bin/rm -rf "$backup"\n`;
 }
 export class Updater {
@@ -209,18 +212,18 @@ export class Updater {
     let stage: string | undefined, helper: string | undefined;
     try {
       const bytes = await this.download(release.asset.url, 512 * 1048576, controller.signal); proceed();
-      if (windows) {
+      if (this.platform === "win32") {
         // The installer replaces files MeterUsage holds open, so it starts from launchPendingInstaller once quit finishes.
         const installer = await stageWindowsInstaller(release, bytes, controller.signal); stage = dirname(installer);
         proceed(); this.pendingInstaller = installer;
-        this.installState = "installing"; this.changed(); return;
+      } else {
+        const staged = await stageUpdate(release, bytes, command, controller.signal);
+        stage = dirname(staged); guard(); helper = await mkdtemp(join(tmpdir(), "MeterUsageUpdateInstall-"));
+        const script = join(helper, "install.zsh"); await writeFile(script, installScript(current, staged, process.pid), { mode: 0o700 });
+        proceed(); const child = spawn("/bin/zsh", [script], { detached: true, stdio: "ignore" });
+        await new Promise<void>((resolve, reject) => { child.once("spawn", resolve); child.once("error", reject); });
+        try { guard(); } catch (error) { child.kill(); throw error; } child.unref();
       }
-      const staged = await stageUpdate(release, bytes, command, controller.signal);
-      stage = dirname(staged); guard(); helper = await mkdtemp(join(tmpdir(), "MeterUsageUpdateInstall-"));
-      const script = join(helper, "install.zsh"); await writeFile(script, installScript(current, staged, process.pid), { mode: 0o700 });
-      proceed(); const child = spawn("/bin/zsh", [script], { detached: true, stdio: "ignore" });
-      await new Promise<void>((resolve, reject) => { child.once("spawn", resolve); child.once("error", reject); });
-      try { guard(); } catch (error) { child.kill(); throw error; } child.unref();
       this.installState = "installing"; this.changed();
     } catch {
       if (stage) await rm(stage, { recursive: true, force: true }); if (helper) await rm(helper, { recursive: true, force: true });

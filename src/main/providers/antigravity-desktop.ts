@@ -48,12 +48,13 @@ function windowsServer(raw: string): DesktopServer {
   return { pid, executable: path, csrf, extensionPort, extensionCSRF, ports: [...ports as Set<number>].sort((a, b) => a - b) };
 }
 
+async function windowsDiscovery(command: Command, signal: AbortSignal | undefined, env: NodeJS.ProcessEnv): Promise<DesktopServer> {
+  const server = windowsServer(await command(powershell(env), powershellArgs(windowsDiscoveryScript), { env: powershellEnvironment(env), signal, timeoutMs: 15000, maxBytes: 1048576 }));
+  signal?.throwIfAborted(); return server;
+}
 // Enumerate executable names first. Only a matching, same-user PID exposes arguments.
 export async function discoverAntigravity(command: Command = runCommand, signal?: AbortSignal, platform: Platform = process.platform, env: NodeJS.ProcessEnv = process.env): Promise<DesktopServer> {
-  if (platform === "win32") {
-    const server = windowsServer(await command(powershell(env), powershellArgs(windowsDiscoveryScript), { env: powershellEnvironment(env), signal, timeoutMs: 15000, maxBytes: 1048576 }));
-    signal?.throwIfAborted(); return server;
-  }
+  if (platform === "win32") return windowsDiscovery(command, signal, env);
   const options = { signal, timeoutMs: 3000, maxBytes: 1048576 }, uid = userInfo().uid;
   const processes = await command("/bin/ps", ["-axo", "pid=,uid=,comm="], options);
   const candidates = processes.split("\n").flatMap(line => {

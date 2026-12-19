@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { appendFileSync, chmodSync, lstatSync, mkdtempSync, readFileSync, readdirSync, readSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, lstatSync, mkdtempSync, readFileSync, readdirSync, readSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { type ApiBillingProvider, type ApiBillingSnapshot } from "../src/domain/api-billing";
 import { apiBillingPath, collectApiBilling, parseApiBillingSnapshot, readApiBilling, writeApiBilling } from "../src/main/providers/api-billing";
 import { runApiUsageHelper } from "../src/main/api-usage-helper";
 import { modelMacOSHost } from "./macos-host";
+import { posixSymlink, posixChmod } from "./posix-fs";
 
 modelMacOSHost();
 
@@ -42,22 +43,22 @@ describe("API billing snapshot privacy and filesystem boundary", () => {
     expect(readApiBilling(home, "openai", now)).toEqual({ status: "missing", code: "unavailable" });
   });
   it.each([0o644, 0o666])("rejects public snapshot permissions %s", mode => {
-    const home = temp(); writeApiBilling(home, snapshot()); chmodSync(apiBillingPath(home, "openai"), mode);
+    const home = temp(); writeApiBilling(home, snapshot()); posixChmod(apiBillingPath(home, "openai"), mode);
     expect(readApiBilling(home, "openai", now).status).toBe("missing");
     expect(() => writeApiBilling(home, snapshot())).toThrow();
   });
   it("rejects symlink files and directories without changing their targets", () => {
     const home = temp(), outside = temp(), secret = join(outside, "private.json"); writeFileSync(secret, "PRIVATE_DATA", { mode: 0o600 });
-    writeApiBilling(home, snapshot()); rmSync(apiBillingPath(home, "openai")); symlinkSync(secret, apiBillingPath(home, "openai"));
+    writeApiBilling(home, snapshot()); rmSync(apiBillingPath(home, "openai")); posixSymlink(secret, apiBillingPath(home, "openai"));
     expect(readApiBilling(home, "openai", now).status).toBe("missing"); expect(() => writeApiBilling(home, snapshot())).toThrow();
-    rmSync(join(home, "Library"), { recursive: true }); symlinkSync(outside, join(home, "Library"));
+    rmSync(join(home, "Library"), { recursive: true }); posixSymlink(outside, join(home, "Library"));
     expect(() => writeApiBilling(home, snapshot())).toThrow(); expect(readApiBilling(home, "openai", now).status).toBe("missing");
     expect(readFileSync(secret, "utf8")).toBe("PRIVATE_DATA"); expect(readdirSync(outside)).toEqual(["private.json"]);
   });
   it("rejects public directories and oversized files", () => {
     const home = temp(); writeApiBilling(home, snapshot()); const path = apiBillingPath(home, "openai");
-    chmodSync(dirname(path), 0o755); expect(readApiBilling(home, "openai", now).status).toBe("missing");
-    chmodSync(dirname(path), 0o700); writeFileSync(path, " ".repeat(1048577)); expect(readApiBilling(home, "openai", now).status).toBe("missing");
+    posixChmod(dirname(path), 0o755); expect(readApiBilling(home, "openai", now).status).toBe("missing");
+    posixChmod(dirname(path), 0o700); writeFileSync(path, " ".repeat(1048577)); expect(readApiBilling(home, "openai", now).status).toBe("missing");
   });
   it.each([1, 2 * 1048576])("rejects a file that grows by %s bytes after inspection with a bounded read", async growth => {
     const fs = await vi.importActual<typeof import("node:fs")>("node:fs"), home = temp();

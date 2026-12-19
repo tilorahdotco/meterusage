@@ -6,6 +6,7 @@ import { normalizeProviderOrder, validProviderOrder } from "../domain/provider-o
 import { atomicJSON } from "./history";
 import { runCommand, type Command } from "./providers/transport";
 import { type Launch } from "./launch";
+import { type Platform } from "./platform";
 import { PanelSize, panelScales } from "../shared/ipc";
 import { validInterfaceStyle } from "../shared/styles";
 import { prepaidAmountKeys, prepaidMonthlyKeys, prepaidSinceKeys, validPrepaidAmount, validPrepaidSince } from "../domain/api-billing";
@@ -15,6 +16,11 @@ function run(args) {
   const value = $.NSUserDefaults.alloc.initWithSuiteName(args[0]).persistentDomainForName(args[0]).objectForKey(args[1]);
   return ObjC.unwrap(value.base64EncodedStringWithOptions(0));
 }`;
+/** The exact data bytes stored in a macOS defaults domain. */
+async function defaultsData(command: Command, domain: string, key: string, platform: Platform) {
+  if (platform === "win32") throw new Error("No defaults domain");
+  return Buffer.from(await command("/usr/bin/osascript", ["-l", "JavaScript", "-e", readDefaultsData, domain, key], { timeoutMs: 5000 }), "base64");
+}
 const suffix = (p: Provider) => p[0].toUpperCase() + p.slice(1);
 export const providerPreference = (p: Provider) => `showProvider${suffix(p)}`;
 export const trayPreference = (p: Provider) => `menuBarProvider${suffix(p)}`;
@@ -88,12 +94,14 @@ export class Preferences {
     } else {
       await Promise.all(Object.keys(kinds).map(async key => {
         try {
+          // The defaults domain is macOS only; Windows and Linux use the JSON store above.
+          if (prefs.platform === "win32") throw new Error("No defaults domain");
           const type = await command("/usr/bin/defaults", ["read-type", domain, key], { timeoutMs: 5000 });
           const raw = (await command("/usr/bin/defaults", ["read", domain, key], { timeoutMs: 5000 })).trim();
           const kind = kinds[key]; let value: unknown;
           if (kind === "data" && /data/i.test(type)) {
             // NSData descriptions can omit bytes; read the exact domain's data instead.
-            const data = /^<[a-f\d\s]*>$/i.test(raw) ? Buffer.from(raw.slice(1, -1).replace(/\s/g, ""), "hex") : Buffer.from(await command("/usr/bin/osascript", ["-l", "JavaScript", "-e", readDefaultsData, domain, key], { timeoutMs: 5000 }), "base64");
+            const data = /^<[a-f\d\s]*>$/i.test(raw) ? Buffer.from(raw.slice(1, -1).replace(/\s/g, ""), "hex") : await defaultsData(command, domain, key, prefs.platform);
             value = JSON.parse(data.toString("utf8"));
           }
           else if (kind === "boolean" && /boolean|integer/i.test(type)) value = raw === "1" || raw === "true" || raw === "YES";
@@ -112,7 +120,8 @@ export class Preferences {
    * Isolated profiles, Windows and Linux keep preferences in JSON; installed macOS apps keep the shared defaults domain.
    * Linux is read from the launch only, which launchConfiguration always sets there, so macOS fixtures keep their shape on Linux test hosts.
    */
-  get jsonStore() { return this.launch.demo || this.launch.codexTest === true || this.launch.claudeTest === true || (this.launch.platform ?? process.platform) === "win32" || this.launch.platform === "linux"; }
+  get jsonStore() { return this.launch.demo || this.launch.codexTest === true || this.launch.claudeTest === true || this.platform === "win32" || this.launch.platform === "linux"; }
+  get platform() { return this.launch.platform ?? process.platform; }
   get refreshInterval() { const stored = this.values.refreshIntervalSeconds as number; return Math.max(30, stored > 0 ? stored : 60); }
   get providerOrder() { return normalizeProviderOrder(this.values.providerOrder); }
   get accounts() { return this.values.managedAccounts as ManagedAccount[]; }
@@ -132,6 +141,7 @@ export class Preferences {
     if (this.jsonStore) {
       const next = { ...this.values, [key]: value as PreferenceValue }; atomicJSON(join(this.launch.data, "preferences.json"), next);
     } else {
+      if (this.platform === "win32") throw new Error("No defaults domain");
       const kind = kinds[key]; const typed = kind === "data" ? ["-data", Buffer.from(JSON.stringify(value)).toString("hex")] : kind === "date" ? ["-date", new Date(value as number).toISOString()] : kind === "boolean" ? ["-bool", value ? "true" : "false"] : kind === "number" ? ["-float", String(value)] : ["-string", value as string];
       await this.command("/usr/bin/defaults", ["write", this.domain, key, ...typed], { timeoutMs: 5000 });
     }

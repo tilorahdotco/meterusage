@@ -1,12 +1,13 @@
 import { describe, it, expect, afterEach, vi } from "vite-plus/test";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync, realpathSync, symlinkSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { Updater, fetchUpdate, parseRelease, parseReleases, newer, verifyDigest, stageUpdate, releaseEndpoint, releasesEndpoint } from "../src/main/updater";
 import { launchConfiguration } from "../src/main/launch";
 import { Preferences } from "../src/main/preferences";
 import { modelMacOSHost } from "./macos-host";
+import { posixSymlink } from "./posix-fs";
 
 modelMacOSHost();
 const bytes = Buffer.from("synthetic update bytes"), digest = "sha256:" + createHash("sha256").update(bytes).digest("hex");
@@ -116,7 +117,7 @@ describe("verified explicit updates", () => {
   });
   it("stages internal bundle links when the temporary root is a symlink", async () => {
     const root = temp(), target = join(root, "actual"), alias = join(root, "alias");
-    mkdirSync(target); symlinkSync(target, alias); vi.stubEnv("TMPDIR", alias);
+    mkdirSync(target); posixSymlink(target, alias); vi.stubEnv("TMPDIR", alias);
     const archive = readFileSync("tests/fixtures/update-safe.zip");
     const release = parseRelease(payload(undefined, "sha256:" + createHash("sha256").update(archive).digest("hex")));
     try {
@@ -124,7 +125,7 @@ describe("verified explicit updates", () => {
         if (binary.endsWith("ditto")) {
           const contents = join(args[3], "MeterUsage.app/Contents");
           mkdirSync(contents, { recursive: true }); writeFileSync(join(contents, "Info.plist"), "synthetic");
-          symlinkSync("Info.plist", join(contents, "internal-link")); return "";
+          posixSymlink("Info.plist", join(contents, "internal-link")); return "";
         }
         if (binary.endsWith("PlistBuddy")) return args[1].endsWith("CFBundleIdentifier") ? "dev.meterusage.app" : args[1].endsWith("CFBundleExecutable") ? "meterusage" : release.version;
         if (binary.endsWith("codesign")) return "";

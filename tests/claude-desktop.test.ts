@@ -117,6 +117,11 @@ it("uses fixed sandboxed readonly SQL and fails closed without native execution"
   await expect(readDesktopCredential(f.home, password, now, undefined, failure, aborted.signal)).rejects.toMatchObject({ code: "notSignedIn" });
   expect(failure).toHaveBeenCalledTimes(1);
 });
+it("refuses the macOS store on a Windows launch without running sandbox-exec", async () => {
+  const f = await fixture(), command = vi.fn<Command>(async () => "");
+  await expect(readDesktopCredential(f.home, password, now, undefined, command, undefined, undefined, "win32")).rejects.toMatchObject({ code: "notSignedIn" });
+  expect(command).not.toHaveBeenCalled();
+});
 it.each([undefined, "a".repeat(64), "off"])("blocks old or absent consent before sensitive reads: %s", marker => fixture().then(async f => {
   f.prefs.values.desktopClaudeIdentity = marker ?? "";
   expect(f.connections.enabled("claude")).toBe(false);
