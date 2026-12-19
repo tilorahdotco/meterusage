@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { DatabaseSync } from "node:sqlite";
-import { accessSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { accessSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { compose } from "../src/main/composition";
@@ -8,6 +8,7 @@ import { Preferences } from "../src/main/preferences";
 import type { Launch } from "../src/main/launch";
 import { cliPath, type Command, type HTTP } from "../src/main/providers/transport";
 import { openCodeQuery } from "../src/main/providers/usage";
+import { posixChmod } from "./posix-fs";
 
 const fixtureRoots = vi.hoisted(() => new Set<string>());
 vi.mock("node:fs", async importOriginal => {
@@ -25,7 +26,7 @@ function fixture() {
   return { home, launch };
 }
 function executable(home: string, path = ".bun/bin/opencode", mode = 0o700) {
-  const binary = join(home, path); mkdirSync(join(binary, ".."), { recursive: true }); writeFileSync(binary, "synthetic executable fixture\n"); chmodSync(binary, mode); return binary;
+  const binary = join(home, path); mkdirSync(join(binary, ".."), { recursive: true }); writeFileSync(binary, "synthetic executable fixture\n"); posixChmod(binary, mode); return binary;
 }
 async function source(launch: Launch, command: Command) {
   const prefs = await Preferences.load(launch, async () => { throw new Error("No synthetic native preferences"); });

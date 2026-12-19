@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { selectJSON } from "../select-json";
 import { date, object } from "./parsers";
 import { runCommand, type Command } from "./transport";
+import { type Platform } from "../platform";
 import { Unavailable, quota, window } from "../../domain/models";
 
 const unavailable = () => new Unavailable("notSignedIn", "Grok Bot via Cursor");
@@ -29,7 +30,9 @@ export function cursorIdentity(raw: string, credential: ReturnType<typeof cursor
     if (identity(subject(object(selectJSON(raw, { sub: true })).sub)) !== credential.identity) throw unavailable();
   } catch { throw unavailable(); }
 }
-async function closedCursor(command: Command, signal?: AbortSignal) {
+async function closedCursor(command: Command, signal?: AbortSignal, platform?: Platform) {
+  // The Cursor store this reads is the macOS layout; Windows marks the Cursor source unsupported.
+  if (platform === "win32") throw unavailable();
   // comm excludes process arguments, which can contain private data.
   const raw = await command("/bin/ps", ["-axo", "pid=,comm="], { signal, timeoutMs: 5000, maxBytes: 2 * 1048576 });
   const lines = raw.trim().split("\n");
@@ -53,10 +56,11 @@ function storeSnapshot(path: string) {
     return (index > 0 && index < directories.length ? [stat.dev, stat.ino, stat.mode, stat.uid, stat.gid] : [stat.dev, stat.ino, stat.mode, stat.uid, stat.gid, stat.nlink, stat.size, stat.mtimeNs, stat.ctimeNs]).map(String);
   }));
 }
-export async function readCursorCredential(home: string, now: number, command: Command = runCommand, signal?: AbortSignal) {
+/** `platform` is the launch platform; the store and process check are macOS only. */
+export async function readCursorCredential(home: string, now: number, command: Command = runCommand, signal?: AbortSignal, platform?: Platform) {
   try {
     signal?.throwIfAborted();
-    await closedCursor(command, signal);
+    await closedCursor(command, signal, platform);
     const path = join(home, "Library/Application Support/Cursor/User/globalStorage/state.vscdb"), before = storeSnapshot(path);
     const { DatabaseSync } = await import("node:sqlite");
     signal?.throwIfAborted();
@@ -76,7 +80,7 @@ export async function readCursorCredential(home: string, now: number, command: C
       } else throw unavailable();
     } finally { db.close(); }
     if (storeSnapshot(path) !== before) throw unavailable();
-    await closedCursor(command, signal);
+    await closedCursor(command, signal, platform);
     if (storeSnapshot(path) !== before) throw unavailable();
     signal?.throwIfAborted();
     return { ...cursorCredential(token, now), store: createHash("sha256").update(before).digest("hex") };

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { ApiBillingFetch, apiBillingFetchErrors } from "../src/main/api-billing-fetch";
@@ -9,6 +9,7 @@ import { Preferences } from "../src/main/preferences";
 import { projectSettings } from "../src/main/ipc";
 import type { Launch } from "../src/main/launch";
 import type { ApiBillingProvider } from "../src/domain/api-billing";
+import { posixChmod } from "./posix-fs";
 
 const roots: string[] = [];
 const now = Date.parse("2026-10-17T12:00:00Z"), start = Date.UTC(2026, 9, 1), day = 86400000;
@@ -81,11 +82,11 @@ it.each([401, 403, 500, "transport", "write"])("preserves the old snapshot, mask
     return typeof failure === "number" ? new Response(keys.openai, { status: failure }) : response("openai");
   });
   // A non-private existing snapshot must be refused by the atomic writer.
-  if (failure === "write") chmodSync(apiBillingPath(home, "openai"), 0o644);
+  if (failure === "write") posixChmod(apiBillingPath(home, "openai"), 0o644);
   const billing = new ApiBillingFetch(launch, refresh, fetcher);
   await expect(billing.run("openai", keys.openai)).rejects.toThrow(failure === 401 || failure === 403 ? apiBillingFetchErrors.auth : apiBillingFetchErrors.unavailable);
   expect(readFileSync(apiBillingPath(home, "openai"), "utf8")).toBe(oldFile); expect(coordinator.snapshot().apiBilling).toEqual(oldState); expect(refresh).not.toHaveBeenCalled();
-  if (failure === "write") chmodSync(apiBillingPath(home, "openai"), 0o600);
+  if (failure === "write") posixChmod(apiBillingPath(home, "openai"), 0o600);
   fetcher.mockResolvedValueOnce(response("openai")); await billing.run("openai", keys.openai);
   expect(refresh).toHaveBeenCalledOnce();
 });

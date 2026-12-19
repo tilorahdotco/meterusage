@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, lstatSync, symlinkSync, utimesSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, lstatSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -12,6 +12,7 @@ import { compose } from "../src/main/composition";
 import { projectSettings } from "../src/main/ipc";
 import { Coordinator } from "../src/main/coordinator";
 import { Unavailable } from "../src/domain/models";
+import { posixSymlink } from "./posix-fs";
 
 const now = Date.parse("2026-10-16T12:00:00Z"), roots: string[] = [], writers: DatabaseSync[] = [], coordinators: Coordinator[] = [];
 const token = (sub = "auth0|fixture-user", exp = now / 1000 + 3600) => `${Buffer.from('{"alg":"fixture"}').toString("base64url")}.${Buffer.from(JSON.stringify({ sub, exp, privateField: "OMIT" })).toString("base64url")}.synthetic`;
@@ -93,6 +94,11 @@ it.each(["wal", "journal"])("rejects nonempty %s with every file unchanged, incl
   await expect(readCursorCredential(f.home, now, closed)).rejects.toMatchObject({ code: "notSignedIn" });
   expect(snapshot(f.directory)).toEqual(before);
 });
+it("refuses the macOS Cursor store on a Windows launch without running ps", async () => {
+  const f = fixture(); close(f); const command = vi.fn<Command>(async () => "");
+  await expect(readCursorCredential(f.home, now, command, undefined, "win32")).rejects.toMatchObject({ code: "notSignedIn" });
+  expect(command).not.toHaveBeenCalled();
+});
 it("does not mistake Apple's system cursor UI service for the Cursor editor", async () => {
   const f = fixture(); close(f);
   const command: Command = async () => "  1 /sbin/launchd\n 854 /System/Library/PrivateFrameworks/Fixture.framework/CursorUIViewService";
@@ -109,9 +115,10 @@ it.each([
   const command: Command = async () => ` 42 ${executable}`;
   await expect(readCursorCredential(f.home, now, command)).rejects.toMatchObject({ code: "notSignedIn" });
 });
-it.each(["active", "post-active", "ambiguous", "unavailable", "stat-change", "sidecar-created", "symlink"])("fails closed for process/filesystem evidence: %s", async action => {
+// Symbolic links need Developer Mode or admin rights on Windows, so the symlink case runs off Windows.
+it.each(["active", "post-active", "ambiguous", "unavailable", "stat-change", "sidecar-created", ...(process.platform === "win32" ? [] : ["symlink"])])("fails closed for process/filesystem evidence: %s", async action => {
   const f = fixture(); close(f); let calls = 0;
-  if (action === "symlink") { rmSync(f.path); symlinkSync("absent", f.path); }
+  if (action === "symlink") { rmSync(f.path); posixSymlink("absent", f.path); }
   const command: Command = async () => {
     calls++;
     if (action === "unavailable") throw new Error("OMIT provider details");

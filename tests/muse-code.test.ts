@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { museCodeQuota, museCodeRPC } from "../src/main/providers/muse-code";
@@ -17,6 +17,7 @@ import { jsonReport } from "../src/main/cli";
 import { Coordinator } from "../src/main/coordinator";
 import { readArchive } from "../src/main/history";
 import { type Source } from "../src/main/composition";
+import { posixChmod } from "./posix-fs";
 
 const now = Date.parse("2026-10-17T12:00:00Z");
 const usage = () => ({ observedAtMs: now - 60000, tier: "power", window: { usedPercent: 27, resetsAtMs: now + 3600000, windowDurationMins: 300 }, weekly: { usedPercent: 52, resetsAtMs: now + 86400000 } });
@@ -26,7 +27,7 @@ afterEach(() => { vi.restoreAllMocks(); for (const path of roots.splice(0)) rmSy
 function binary(body: string) {
   const root = mkdtempSync(join(tmpdir(), "meterusage-muse-fixture-")); roots.push(root);
   const path = join(root, "muse");
-  writeFileSync(path, `#!${process.execPath}\n${body}\n`, { mode: 0o700 }); chmodSync(path, 0o700);
+  writeFileSync(path, `#!${process.execPath}\n${body}\n`, { mode: 0o700 }); posixChmod(path, 0o700);
   return path;
 }
 

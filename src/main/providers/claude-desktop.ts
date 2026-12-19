@@ -7,6 +7,7 @@ import { date, displayText, object, text } from "./parsers";
 import { Unavailable, quota, window, type ResetCredit } from "../../domain/models";
 import { readStableFile, type Decrypt } from "./windows-dpapi";
 import { pathToFileURL } from "node:url";
+import { type Platform } from "../platform";
 
 const uuid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
 const unavailable = () => new Unavailable("notSignedIn", "Claude Desktop");
@@ -115,8 +116,8 @@ async function windowsStores(root: string, signal?: AbortSignal, reading?: ReadS
   }
   return stores;
 }
-/** `windows.root` is Claude Desktop's app data folder (%APPDATA%\\Claude); without it the macOS store is read. */
-export async function readDesktopCredential(home: string, secret: string | Decrypt, now: number, reading?: ReadStage, command: Command = runCommand, signal?: AbortSignal, windows?: { root: string }): Promise<DesktopCredential> {
+/** `windows.root` is Claude Desktop's app data folder (%APPDATA%\\Claude); without it the macOS store is read. `platform` is the launch platform. */
+export async function readDesktopCredential(home: string, secret: string | Decrypt, now: number, reading?: ReadStage, command: Command = runCommand, signal?: AbortSignal, windows?: { root: string }, platform?: Platform): Promise<DesktopCredential> {
   if (windows) {
     try {
       signal?.throwIfAborted(); reading?.("configuration");
@@ -145,6 +146,8 @@ export async function readDesktopCredential(home: string, secret: string | Decry
       if (!existsSync(path)) continue;
       if (realpathSync(path) !== path || !lstatSync(path).isFile()) throw unavailable();
       const read = async (sql: string, maxBytes: number) => {
+        // sandbox-exec and sqlite3 are macOS system tools; Windows reads its stores in windowsStores.
+        if (platform === "win32") throw unavailable();
         signal?.throwIfAborted();
         const raw = await command("/usr/bin/sandbox-exec", ["-p", sandbox, "/usr/bin/sqlite3", "-init", "/dev/null", "-batch", "-readonly", "-json", path, sql], { signal, timeoutMs: 5000, maxBytes });
         signal?.throwIfAborted(); return raw;

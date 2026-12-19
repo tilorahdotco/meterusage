@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vite-plus/test";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync, symlinkSync, utimesSync, realpathSync, readlinkSync, unlinkSync, chmodSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync, utimesSync, realpathSync, readlinkSync, unlinkSync } from "node:fs";
 import { tmpdir, hostname } from "node:os";
 import { createServer } from "node:net";
 import { join } from "node:path";
@@ -13,6 +13,7 @@ import { DesktopConnections } from "../src/main/connections";
 import { Coordinator } from "../src/main/coordinator";
 import { readArchive } from "../src/main/history";
 import { modelMacOSHost } from "./macos-host";
+import { posixSymlink, posixChmod } from "./posix-fs";
 
 modelMacOSHost();
 const roots: string[] = []; const temp = () => { const root = mkdtempSync(join(realpathSync(tmpdir()), "meterusage-fixture-")); roots.push(root); return root; };
@@ -52,13 +53,13 @@ describe.each(["codex", "claude"] as const)("%s live test profile", provider => 
       [join(electron, "SingletonLock"), `${hostname()}-${process.pid}`],
       [join(socketDirectory, "SingletonCookie"), cookie],
     ]);
-    for (const [path, target] of links) symlinkSync(target, path);
+    for (const [path, target] of links) posixSymlink(target, path);
     try {
       expect(() => launchConfiguration(args, {}, home)).toThrow("symlink");
       expect(launchConfiguration(args, {}, home, true).profile).toBe(root);
       for (const [path, target] of links) expect(readlinkSync(path)).toBe(target);
       for (const path of ["electron/Cache/link", "connections/link", "electron/Cache/SingletonSocket"]) {
-        mkdirSync(join(root, path, ".."), { recursive: true }); symlinkSync(socketDirectory, join(root, path));
+        mkdirSync(join(root, path, ".."), { recursive: true }); posixSymlink(socketDirectory, join(root, path));
         expect(() => launchConfiguration(args, {}, home, true)).toThrow("symlink");
         unlinkSync(join(root, path));
       }
@@ -70,22 +71,22 @@ describe.each(["codex", "claude"] as const)("%s live test profile", provider => 
         [join(electron, "SingletonLock"), "foreign-host-123"],
         [join(electron, "SingletonLock"), `${hostname()}-../123`],
       ]) {
-        unlinkSync(path); symlinkSync(target, path);
+        unlinkSync(path); posixSymlink(target, path);
         expect(() => launchConfiguration(args, {}, home, true)).toThrow("singleton");
         expect(readlinkSync(path)).toBe(target);
-        unlinkSync(path); symlinkSync(links.get(path)!, path);
+        unlinkSync(path); posixSymlink(links.get(path)!, path);
       }
-      const alias = join(temp(), "alias"); symlinkSync(socketDirectory, alias);
-      unlinkSync(join(electron, "SingletonSocket")); symlinkSync(join(alias, "SingletonSocket"), join(electron, "SingletonSocket"));
+      const alias = join(temp(), "alias"); posixSymlink(socketDirectory, alias);
+      unlinkSync(join(electron, "SingletonSocket")); posixSymlink(join(alias, "SingletonSocket"), join(electron, "SingletonSocket"));
       expect(() => launchConfiguration(args, {}, home, true)).toThrow("singleton");
-      unlinkSync(join(electron, "SingletonSocket")); symlinkSync(socket, join(electron, "SingletonSocket"));
-      chmodSync(socketDirectory, 0o755);
+      unlinkSync(join(electron, "SingletonSocket")); posixSymlink(socket, join(electron, "SingletonSocket"));
+      posixChmod(socketDirectory, 0o755);
       expect(() => launchConfiguration(args, {}, home, true)).toThrow("singleton");
-      chmodSync(socketDirectory, 0o700);
+      posixChmod(socketDirectory, 0o700);
       unlinkSync(join(electron, "SingletonLock"));
       expect(() => launchConfiguration(args, {}, home, true)).toThrow("singleton");
-      symlinkSync(links.get(join(electron, "SingletonLock"))!, join(electron, "SingletonLock"));
-      unlinkSync(join(socketDirectory, "SingletonCookie")); symlinkSync("987654321", join(socketDirectory, "SingletonCookie"));
+      posixSymlink(links.get(join(electron, "SingletonLock"))!, join(electron, "SingletonLock"));
+      unlinkSync(join(socketDirectory, "SingletonCookie")); posixSymlink("987654321", join(socketDirectory, "SingletonCookie"));
       expect(() => launchConfiguration(args, {}, home, true)).toThrow("singleton");
     } finally { await new Promise<void>(resolve => server.close(() => resolve())); }
   });
@@ -122,7 +123,7 @@ describe.each(["codex", "claude"] as const)("%s live test profile", provider => 
     writeFileSync(join(root, "foreign.txt"), "preserved");
     expect(() => launchConfiguration([flag, root], {}, home)).toThrow("empty");
     expect(readFileSync(join(root, "foreign.txt"), "utf8")).toBe("preserved");
-    const alias = join(temp(), "alias"); symlinkSync(root, alias);
+    const alias = join(temp(), "alias"); posixSymlink(root, alias);
     for (const path of [alias, join(alias, "nested")]) expect(() => launchConfiguration([flag, path], {}, home)).toThrow("symlink");
     const demo = temp(); launchConfiguration(["--demo", "--candidate-profile", demo], {}, home);
     expect(() => launchConfiguration([flag, demo], {}, home)).toThrow("empty");
@@ -132,7 +133,7 @@ describe.each(["codex", "claude"] as const)("%s live test profile", provider => 
     launchConfiguration([flag, root], {}, home);
     writeFileSync(join(foreign, "sentinel"), "preserved");
     mkdirSync(join(root, path, ".."), { recursive: true });
-    symlinkSync(foreign, join(root, path));
+    posixSymlink(foreign, join(root, path));
     expect(() => launchConfiguration([flag, root], {}, home)).toThrow("symlink");
     expect(readFileSync(join(foreign, "sentinel"), "utf8")).toBe("preserved");
   });
@@ -142,7 +143,7 @@ describe.each(["codex", "claude"] as const)("%s live test profile", provider => 
     mkdirSync(join(root, "electron", "Cache"), { recursive: true });
     writeFileSync(join(root, "electron", "Cache", "entry"), "synthetic");
     expect(launchConfiguration([flag, root], {}, home).profile).toBe(root);
-    symlinkSync(join(temp(), "absent"), join(root, "connections"));
+    posixSymlink(join(temp(), "absent"), join(root, "connections"));
     expect(() => launchConfiguration([flag, root], {}, home)).toThrow("symlink");
   });
   it("roundtrips JSON preferences without defaults and keeps collection restricted after reload", async () => {
@@ -207,7 +208,7 @@ describe("candidate isolation before composition", () => {
     expect(() => launchConfiguration(["--demo", "--candidate-profile", "relative"], {}, root)).toThrow("absolute");
     expect(() => launchConfiguration(["--demo", "--candidate-profile", join(root, "Library/Application Support/MeterUsage")], {}, root)).toThrow("installed");
     writeFileSync(join(root, "foreign.txt"), "preserved"); expect(() => launchConfiguration(["--demo", "--candidate-profile", root], {}, "/invented/home")).toThrow("empty"); expect(readFileSync(join(root, "foreign.txt"), "utf8")).toBe("preserved");
-    const alias = join(temp(), "alias"); symlinkSync(root, alias); expect(() => launchConfiguration(["--demo", "--candidate-profile", alias], {}, "/invented/home")).toThrow("symlink");
+    const alias = join(temp(), "alias"); posixSymlink(root, alias); expect(() => launchConfiguration(["--demo", "--candidate-profile", alias], {}, "/invented/home")).toThrow("symlink");
   });
   it("uses only synthetic transports and profile state even with hostile live environment", async () => {
     const root = temp(), launch = launchConfiguration(["--demo", "--candidate-profile", root], { OPENROUTER_API_KEY: "never-read", HOME: "/invented/home", CODEX_HOME: "/invented/account" });

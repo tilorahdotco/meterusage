@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { createCipheriv, createHash, pbkdf2Sync } from "node:crypto";
-import { linkSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { linkSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { grokBotCredential, grokBotQuota, grokBotTransport, readGrokBotCredential, readGrokBotUsageCache, grokBotUsageCachePath, grokBotConnectionErrors, GrokBotFailure, type GrokBotRPC } from "../src/main/providers/grok-bot-desktop";
@@ -12,6 +12,7 @@ import { projectSettings } from "../src/main/ipc";
 import { compose } from "../src/main/composition";
 import type { Command } from "../src/main/providers/transport";
 import { appVersion } from "../src/main/version";
+import { posixSymlink } from "./posix-fs";
 const now = Date.parse("2026-10-16T12:00:00Z"), roots: string[] = [];
 const password = "fixture-safe-storage", subject = "auth0|fixture-bot-account";
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -92,10 +93,11 @@ it("reads bounded stable files and fixed Keychain mode without changing store by
   expect(c.identity).toBe(grokBotCredential(store(), password, now).identity); expect(readFileSync(f.path)).toEqual(before); expect(readdirSync(f.directory)).toEqual(names);
   expect(f.command.mock.calls.filter(c => c[0] === "/fixture/helper").map(c => c[1])).toEqual([["--grok-bot", "--allow-ui"]]);
 });
-it.each(["symlink", "parent-symlink", "replace", "helper-fail", "helper-rotated", "cancel-helper"])('rejects %s before exposing credentials', async kind => {
+// Symbolic links need Developer Mode or admin rights on Windows, so the link cases run off Windows.
+it.each([...(process.platform === "win32" ? [] : ["symlink", "parent-symlink"]), "replace", "helper-fail", "helper-rotated", "cancel-helper"])('rejects %s before exposing credentials', async kind => {
   const f = fixture(), controller = new AbortController();
-  if (kind === "symlink") { renameSync(f.path, f.path + ".old"); symlinkSync(f.path + ".old", f.path); }
-  if (kind === "parent-symlink") { renameSync(f.directory, f.directory + ".old"); symlinkSync(f.directory + ".old", f.directory); }
+  if (kind === "symlink") { renameSync(f.path, f.path + ".old"); posixSymlink(f.path + ".old", f.path); }
+  if (kind === "parent-symlink") { renameSync(f.directory, f.directory + ".old"); posixSymlink(f.directory + ".old", f.directory); }
   const command = vi.fn<Command>(async () => {
     if (kind === "replace") { writeFileSync(f.path + ".new", store()); renameSync(f.path + ".new", f.path); }
     if (kind === "helper-fail") throw new Error("SKIP-ERROR");
@@ -340,9 +342,9 @@ it("rejects a hard-linked cache", () => {
   const f = fixture(), path = writeCache(f.home, cacheValue()); linkSync(path, join(f.home, "second-link"));
   expect(readGrokBotUsageCache(f.home, subject, undefined, now)).toBeUndefined();
 });
-it("rejects a symlinked cache without reading its target", () => {
+macCache("rejects a symlinked cache without reading its target", () => {
   const f = fixture(), target = join(f.home, "elsewhere.json"); writeFileSync(target, cacheValue(), { mode: 0o600 });
-  const path = grokBotUsageCachePath(f.home, subject); mkdirSync(join(path, ".."), { recursive: true }); symlinkSync(target, path);
+  const path = grokBotUsageCachePath(f.home, subject); mkdirSync(join(path, ".."), { recursive: true }); posixSymlink(target, path);
   expect(readGrokBotUsageCache(f.home, subject, undefined, now)).toBeUndefined();
 });
 macCache.each([["offline", new Unavailable("offline")], ["server failure", new Unavailable("failed")]] as const)("falls back to the account cache on refresh after %s", async (_name, error) => {
