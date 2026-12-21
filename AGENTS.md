@@ -19,9 +19,8 @@ public repository.
 
 ## Project rules
 
-- Keep changes focused and explain user-visible behavior in the pull request.
 - Run `pnpm typecheck`, `pnpm test` and `pnpm build` before submitting code
-  changes. Report the actual validation host.
+  changes.
 - The Swift app is frozen under [`legacy/swift/`](legacy/swift/README.md) for
   recovery and reference. Do not add features there. Only a change inside
   `legacy/swift/` needs `swift build --package-path legacy/swift` and
@@ -32,8 +31,8 @@ public repository.
   Release, uploaded asset, and manual runtime checks. Do not infer one state
   from another. `Scripts/make-app.sh` does not install the app, and a Git tag
   does not create a GitHub Release.
-- Use synthetic fixtures and demo data only. Never commit credentials, private
-  keys, real account data, raw transcripts, or personal absolute paths.
+- Use synthetic fixtures and demo data only. Never commit real account data,
+  raw transcripts, or personal absolute paths.
 - Read [`docs/PRIVACY.md`](docs/PRIVACY.md) before changing data sources,
   logging, or provider integrations.
 - For side notch layout or motion changes, capture the panel for two providers
@@ -44,6 +43,5 @@ public repository.
 
 ## Docs
 
-- Facts and known gaps: [`docs/KB.md`](docs/KB.md) and its topic files in [`docs/kb/`](docs/kb/). Keep each file under 64 KiB; add a topic file instead of growing one past that. CI skips docs-only changes, so run `pnpm test` after editing these files. Decisions: [`docs/adr/`](docs/adr/README.md). Update them in the same change when a documented fact or decision changes.
+- Facts and known gaps: [`docs/KB.md`](docs/KB.md) and its topic files in [`docs/kb/`](docs/kb/). Keep each file under 64 KiB; add a topic file instead of growing one past that. CI skips docs-only changes, so run `pnpm test` after editing these files. Decisions: [`docs/adr/`](docs/adr/README.md).
 - Keep public docs free of credentials, personal data, private repository references, and absolute local paths.
-- Issue forms in `.github/ISSUE_TEMPLATE/` apply the `bug`, `feature`, and `chore` labels.
