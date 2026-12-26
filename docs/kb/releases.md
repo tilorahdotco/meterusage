@@ -14,7 +14,7 @@ Part of [project knowledge](../KB.md). Product summary, version pins, published 
 
 - ADR 0010 selects macOS TypeScript/Electron/React with pnpm, Vite+, Tailwind, Vitest and electron-builder. Main owns provider files/keys, native actions and persistence; a separate sandbox-compatible preload exposes sender-validated IPC to React. The candidate keeps JSON/history/archive and known preference formats. Swift remains the oracle and rollback path. No server or remote control layer is added.
 
-- macOS releases are compiled, signed, notarized and stapled on one Mac mini. No other Mac is a build host or a fallback: if the mini is not available, the macOS release waits. 0.3.0 and 0.3.1 were made this way; beta.29 and earlier were signed on another Mac, and their release notes stay as they were written.
+- macOS releases are compiled, signed, notarized and stapled on one Mac mini. No other Mac is a build host or a fallback: if the mini is not available, the macOS release waits. Release notes that name another Mac, such as beta.29, describe how that release was made and are not instructions.
 
 - Windows 0.3.0-beta.13, build 83, was published on 2026-11-01 as an unsigned pre-release (`--latest=false`) from `176b409` (includes the tilorahdotco release lookup, #99). Workflow run 41380556038; installer SHA-256 `35d49481…c2493f`, zip `6e777e77…3a44e5`. It is Windows-only: macOS updaters skip it.
 
