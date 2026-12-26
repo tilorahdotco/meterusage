@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## 2026-12-26
+
+- Internal. Nothing changes for you. The release notes for maintainers now say that macOS releases are compiled, signed and notarized on one Mac mini, with no fallback Mac.
+
 ## 2026-12-19
 
 - Internal. Nothing changes for you. Each macOS-only system tool call (`defaults`, `osascript`, `ps`, `lsof`, `sandbox-exec`, `ditto`, `codesign`, `zsh`) now refuses a Windows launch at the call, before it runs, and the Windows branches of Antigravity discovery and CLI lookup return early. Tests that create symbolic links or set POSIX modes use shared POSIX-only fixtures in `tests/posix-fs.ts`, and the link cases that ran on Windows now run off Windows, since Windows needs Developer Mode or admin rights for a symbolic link. A Windows compatibility scan of the repository now reports no findings.
